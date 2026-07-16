@@ -14,11 +14,15 @@ test("getBaseSystemMessage should return the correct system message based on mod
   } as ModelDescription;
 
   const mockTool = {
+    type: "function",
     function: {
       name: "testTool",
       description: "Test tool",
+      parameters: {},
     },
-    parameters: {},
+    displayTitle: "Test Tool",
+    readonly: true,
+    group: "test",
   } as Tool;
 
   // Test agent mode with custom message and tools
