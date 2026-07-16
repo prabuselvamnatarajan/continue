@@ -1,8 +1,14 @@
 import { createAsyncThunk, unwrapResult } from "@reduxjs/toolkit";
 import { LLMFullCompletionOptions, ModelDescription } from "core";
+import {
+  buildContextInstructionsForMessage,
+  ContextInstructionMode,
+  isPlanFollowUpMessage,
+} from "core/contextInstructions";
 import { getRuleId } from "core/llm/rules/getSystemMessageWithRules";
 import { ToCoreProtocol } from "core/protocol";
 import { BUILT_IN_GROUP_NAME } from "core/tools/builtIn";
+import { renderChatMessage } from "core/util/messageContent";
 import { selectActiveTools } from "../selectors/selectActiveTools";
 import { selectSelectedChatModel } from "../slices/configSlice";
 import {
@@ -69,6 +75,33 @@ function buildReasoningCompletionOptions(
   return reasoningOptions;
 }
 
+function getLatestUserMessageText(
+  history: { message: { role: string; content?: unknown } }[],
+): string {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const item = history[i];
+    if (item.message.role === "user") {
+      return renderChatMessage(item.message as any);
+    }
+  }
+  return "";
+}
+
+function historyHasPriorUserMessage(
+  history: { message: { role: string } }[],
+): boolean {
+  let userCount = 0;
+  for (const item of history) {
+    if (item.message.role === "user") {
+      userCount++;
+      if (userCount > 1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export const streamNormalInput = createAsyncThunk<
   void,
   {
@@ -132,11 +165,67 @@ export const streamNormalInput = createAsyncThunk<
       selectedChatModel,
     );
 
+    const contextInstructionsConfig =
+      state.config.config.experimental?.contextInstructions;
+    const contextInstructionsEnabled =
+      contextInstructionsConfig?.enabled === true;
+
+    let assembledContextInstructions: string | undefined;
+    let useContextInstructionsAsBase = false;
+
+    if (contextInstructionsEnabled) {
+      const rawMode = state.session.mode;
+      const mode: ContextInstructionMode =
+        rawMode === "plan"
+          ? "plan"
+          : rawMode === "chat"
+            ? "chat"
+            : "agent";
+      const userMessage = getLatestUserMessageText(state.session.history);
+      const planFollowUp = isPlanFollowUpMessage(
+        mode,
+        historyHasPriorUserMessage(state.session.history),
+      );
+
+      const hasCustomOverride =
+        (mode === "agent" && !!selectedChatModel.baseAgentSystemMessage) ||
+        (mode === "plan" && !!selectedChatModel.basePlanSystemMessage) ||
+        (mode === "chat" && !!selectedChatModel.baseChatSystemMessage);
+
+      const result = await buildContextInstructionsForMessage({
+        userMessage,
+        mode,
+        isPlanFollowUp: planFollowUp,
+        config: contextInstructionsConfig ?? {},
+        selectedTagsOnly: hasCustomOverride,
+        complete: async ({ prompt, modelTitle, maxTokens }) => {
+          const res = await extra.ideMessenger.request("llm/complete", {
+            prompt,
+            title: modelTitle,
+            completionOptions: {
+              maxTokens,
+            },
+          });
+          if (res.status === "error") {
+            throw new Error(res.error);
+          }
+          return res.content;
+        },
+      });
+
+      assembledContextInstructions = result.instructions;
+      useContextInstructionsAsBase = !hasCustomOverride;
+    }
+
     // Construct messages (excluding system message)
     const baseSystemMessage = getBaseSystemMessage(
       state.session.mode,
       selectedChatModel,
       activeTools,
+      {
+        contextInstructions: assembledContextInstructions,
+        useContextInstructionsAsBase,
+      },
     );
 
     const systemMessage = systemToolsFramework

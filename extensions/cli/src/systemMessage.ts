@@ -3,6 +3,14 @@ import * as fs from "fs";
 import * as path from "path";
 
 import { parseMarkdownRule, RuleObject } from "@continuedev/config-yaml";
+import {
+  assembleContextInstructions,
+  buildContextInstructionsForMessage,
+  ContextInstructionMode,
+  ContextInstructionsConfig,
+  getInstructionRegistry,
+  TagSelectorLlmFn,
+} from "core/contextInstructions/index.js";
 
 import { env } from "./env.js";
 import { processRule } from "./hubLoader.js";
@@ -156,6 +164,7 @@ export function loadMarkdownRulesWithMetadata(): RuleObject[] {
  * @param format - Output format for headless mode
  * @param headless - Whether running in headless mode
  * @param mode - Current permission mode
+ * @param options - Optional context-instruction assembly options
  * @returns The comprehensive system message with base message and rules section
  */
 export async function constructSystemMessage(
@@ -163,6 +172,11 @@ export async function constructSystemMessage(
   additionalRules?: string[],
   format?: "json",
   headless?: boolean,
+  options?: {
+    userMessage?: string;
+    contextInstructions?: ContextInstructionsConfig;
+    complete?: TagSelectorLlmFn;
+  },
 ): Promise<string> {
   const agentFiles = ["AGENTS.md", "AGENT.md", "CLAUDE.md", "CODEX.md"];
 
@@ -213,6 +227,41 @@ export async function constructSystemMessage(
 
   // Construct the comprehensive system message
   let systemMessage = baseSystemMessage;
+
+  // Tag-based context instructions (defaults + mode + LLM-selected tags)
+  const contextConfig = resolveContextInstructionsConfig(
+    options?.contextInstructions,
+  );
+  if (contextConfig.enabled) {
+    const instructionMode = mapPermissionModeToInstructionMode(mode);
+    const userMessage = options?.userMessage ?? "";
+    let contextBlock = "";
+
+    if (options?.complete && contextConfig.tagSelectorModel) {
+      const result = await buildContextInstructionsForMessage({
+        userMessage,
+        mode: instructionMode,
+        isPlanFollowUp: false,
+        config: contextConfig,
+        complete: options.complete,
+      });
+      contextBlock = result.instructions;
+    } else {
+      // Defaults + mode only (no tag selector LLM available)
+      contextBlock = assembleContextInstructions({
+        registry: getInstructionRegistry(),
+        mode: instructionMode,
+        isPlanFollowUp: false,
+        selectedTags: contextConfig.fallbackTags ?? [],
+      });
+    }
+
+    if (contextBlock.trim()) {
+      systemMessage =
+        `<context name="contextInstructions">\n${contextBlock}\n</context>\n\n` +
+        systemMessage;
+    }
+  }
 
   // Add plan mode specific instructions if in plan mode
   if (mode === "plan") {
@@ -266,4 +315,28 @@ Example response format:
   }
 
   return systemMessage;
+}
+
+function mapPermissionModeToInstructionMode(
+  mode: PermissionMode,
+): ContextInstructionMode {
+  return mode === "plan" ? "plan" : "agent";
+}
+
+function resolveContextInstructionsConfig(
+  override?: ContextInstructionsConfig,
+): ContextInstructionsConfig {
+  const envEnabled =
+    process.env.CONTINUE_CONTEXT_INSTRUCTIONS === "1" ||
+    process.env.CONTINUE_CONTEXT_INSTRUCTIONS === "true";
+
+  return {
+    enabled: override?.enabled ?? envEnabled,
+    tagSelectorModel:
+      override?.tagSelectorModel ??
+      process.env.CONTINUE_CONTEXT_INSTRUCTIONS_TAG_SELECTOR_MODEL,
+    tagSelectorMaxTokens: override?.tagSelectorMaxTokens ?? 256,
+    tagSelectorTimeoutMs: override?.tagSelectorTimeoutMs ?? 3000,
+    fallbackTags: override?.fallbackTags ?? [],
+  };
 }

@@ -17,8 +17,8 @@ test("getBaseSystemMessage should return the correct system message based on mod
     function: {
       name: "testTool",
       description: "Test tool",
-      parameters: {},
     },
+    parameters: {},
   } as Tool;
 
   // Test agent mode with custom message and tools
@@ -83,4 +83,34 @@ test("getBaseSystemMessage should append no-tools warning for agent/plan modes w
   expect(getBaseSystemMessage("plan", mockModel)).toBe(
     "Custom Plan System Message" + NO_TOOL_WARNING,
   );
+});
+
+test("getBaseSystemMessage uses context instructions as base when enabled and no override", () => {
+  const mockTool = {
+    function: { name: "testTool", description: "Test", parameters: {} },
+  } as Tool;
+
+  const assembled = "Assembled context instructions with defaults and mode";
+  expect(
+    getBaseSystemMessage("agent", {} as ModelDescription, [mockTool], {
+      contextInstructions: assembled,
+      useContextInstructionsAsBase: true,
+    }),
+  ).toBe(assembled);
+});
+
+test("getBaseSystemMessage appends context instructions onto custom override", () => {
+  const mockModel = {
+    baseAgentSystemMessage: "Custom Agent System Message",
+  } as ModelDescription;
+  const mockTool = {
+    function: { name: "testTool", description: "Test", parameters: {} },
+  } as Tool;
+
+  expect(
+    getBaseSystemMessage("agent", mockModel, [mockTool], {
+      contextInstructions: "git commit instructions",
+      useContextInstructionsAsBase: false,
+    }),
+  ).toBe("Custom Agent System Message\n\ngit commit instructions");
 });

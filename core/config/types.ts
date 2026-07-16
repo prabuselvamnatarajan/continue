@@ -1134,6 +1134,18 @@ declare global {
      */
     useChromiumForDocsCrawling?: boolean;
     modelContextProtocolServers?: MCPOptions[];
+
+    /**
+     * Tag-based context instructions injected per user message.
+     */
+    contextInstructions?: {
+      enabled?: boolean;
+      tagSelectorModel?: string;
+      tagSelectorMaxTokens?: number;
+      tagSelectorTimeoutMs?: number;
+      fallbackTags?: string[];
+      instructionsPath?: string | null;
+    };
   }
   
   interface AnalyticsConfig {

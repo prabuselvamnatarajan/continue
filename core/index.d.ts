@@ -1697,6 +1697,23 @@ export interface ExperimentalConfig {
    * gather context for the model where necessary.
    */
   enableStaticContextualization?: boolean;
+
+  /**
+   * Tag-based context instructions: inject default + mode instructions,
+   * and optionally select additional tagged instruction blocks via a
+   * lightweight LLM based on the user message.
+   */
+  contextInstructions?: {
+    enabled?: boolean;
+    /** Model title from chat models used for tag selection */
+    tagSelectorModel?: string;
+    tagSelectorMaxTokens?: number;
+    tagSelectorTimeoutMs?: number;
+    /** Tags to include if the tag selector fails */
+    fallbackTags?: string[];
+    /** Optional override path for custom instruction .md files */
+    instructionsPath?: string | null;
+  };
 }
 
 export interface AnalyticsConfig {

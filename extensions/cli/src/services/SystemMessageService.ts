@@ -1,3 +1,8 @@
+import {
+  ContextInstructionsConfig,
+  TagSelectorLlmFn,
+} from "core/contextInstructions/index.js";
+
 import { PermissionMode } from "../permissions/types.js";
 import { constructSystemMessage } from "../systemMessage.js";
 import { logger } from "../util/logger.js";
@@ -9,6 +14,7 @@ export interface SystemMessageServiceState {
   additionalRules?: string[];
   format?: "json";
   headless?: boolean;
+  contextInstructions?: ContextInstructionsConfig;
 }
 
 /**
@@ -27,17 +33,20 @@ export class SystemMessageService extends BaseService<SystemMessageServiceState>
     additionalRules?: string[];
     format?: "json";
     headless?: boolean;
+    contextInstructions?: ContextInstructionsConfig;
   }): Promise<SystemMessageServiceState> {
     this.setState({
       additionalRules: args.additionalRules,
       format: args.format,
       headless: args.headless,
+      contextInstructions: args.contextInstructions,
     });
 
     logger.debug("SystemMessageService initialized", {
       hasAdditionalRules: !!args.additionalRules?.length,
       format: args.format,
       headless: args.headless,
+      contextInstructionsEnabled: !!args.contextInstructions?.enabled,
     });
 
     return this.currentState;
@@ -46,14 +55,26 @@ export class SystemMessageService extends BaseService<SystemMessageServiceState>
   /**
    * Get a fresh system message with current mode and configuration
    */
-  public async getSystemMessage(currentMode: PermissionMode): Promise<string> {
-    const { additionalRules, format, headless } = this.currentState;
+  public async getSystemMessage(
+    currentMode: PermissionMode,
+    options?: {
+      userMessage?: string;
+      complete?: TagSelectorLlmFn;
+    },
+  ): Promise<string> {
+    const { additionalRules, format, headless, contextInstructions } =
+      this.currentState;
 
     const systemMessage = await constructSystemMessage(
       currentMode,
       additionalRules,
       format,
       headless,
+      {
+        userMessage: options?.userMessage,
+        contextInstructions,
+        complete: options?.complete,
+      },
     );
 
     logger.debug("Generated fresh system message", {

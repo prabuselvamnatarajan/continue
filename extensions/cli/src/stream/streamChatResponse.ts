@@ -446,8 +446,22 @@ export async function streamChatResponse(
     logger.debug("Starting conversation iteration");
 
     // Get system message once per iteration (can change based on tool permissions mode)
+    const latestUserMessage = [...chatHistory]
+      .reverse()
+      .find((item) => item.message.role === "user");
+    const userMessageText =
+      typeof latestUserMessage?.message.content === "string"
+        ? latestUserMessage.message.content
+        : Array.isArray(latestUserMessage?.message.content)
+          ? latestUserMessage.message.content
+              .filter((p: { type?: string }) => p.type === "text")
+              .map((p: { text?: string }) => p.text ?? "")
+              .join("\n")
+          : "";
+
     const systemMessage = await services.systemMessage.getSystemMessage(
       services.toolPermissions.getState().currentMode,
+      { userMessage: userMessageText },
     );
 
     // Recompute tools on each iteration to handle mode changes during streaming
