@@ -161,6 +161,16 @@ export const PROVIDER_TOOL_SUPPORT: Record<string, (model: string) => boolean> =
       ) {
         return false;
       }
+      const lowerModel = modelName.toLowerCase();
+      if (
+        lowerModel.includes("deepseek-coder") &&
+        !lowerModel.includes("deepseek-coder-v2")
+      ) {
+        return false;
+      }
+      if (lowerModel.includes("deepseek-r1")) {
+        return false;
+      }
       if (
         [
           "cogito",

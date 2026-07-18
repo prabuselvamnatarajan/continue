@@ -192,6 +192,8 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
       expect(supportsFn("firefunction-v2")).toBe(true);
       expect(supportsFn("mistral-7b")).toBe(true);
       expect(supportsFn("devstral-24b")).toBe(true);
+      expect(supportsFn("deepseek-coder-v2")).toBe(true);
+      expect(supportsFn("deepseek-v3")).toBe(true);
     });
 
     it("should return false for explicitly unsupported models", () => {
@@ -200,6 +202,9 @@ describe("PROVIDER_TOOL_SUPPORT", () => {
       expect(supportsFn("guard")).toBe(false);
       expect(supportsFn("mistrallite")).toBe(false);
       expect(supportsFn("mistral-openorca")).toBe(false);
+      expect(supportsFn("deepseek-coder")).toBe(false);
+      expect(supportsFn("deepseek-coder:latest")).toBe(false);
+      expect(supportsFn("deepseek-r1")).toBe(false);
     });
 
     it("should return undefined for other models", () => {

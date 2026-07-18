@@ -8,20 +8,29 @@ export class InstructionConstructor {
   static async constructInstructions(ide: IDE, model?: any): Promise<string> {
     try {
       const workspaces = await ide.getWorkspaceDirs();
+      console.log("[InstructionConstructor] workspaces:", workspaces);
       let rulesDirUri: string | undefined;
 
       for (const workspace of workspaces) {
         let entries: [string, FileType][];
         try {
           entries = await ide.listDir(workspace);
-        } catch {
+          console.log(
+            `[InstructionConstructor] entries in workspace ${workspace}:`,
+            entries,
+          );
+        } catch (err) {
+          console.error(
+            `[InstructionConstructor] failed to list workspace ${workspace}:`,
+            err,
+          );
           continue;
         }
         const hasRules = entries.some(
-          ([name, type]) => name === "rules" && type === (2 as FileType) // FileType.Directory
+          ([name, type]) => name === "rules" && type === (2 as FileType), // FileType.Directory
         );
         const hasAtRules = entries.some(
-          ([name, type]) => name === "@rules" && type === (2 as FileType)
+          ([name, type]) => name === "@rules" && type === (2 as FileType),
         );
 
         if (hasRules) {
@@ -33,15 +42,26 @@ export class InstructionConstructor {
         }
       }
 
+      console.log(
+        "[InstructionConstructor] rulesDirUri resolved:",
+        rulesDirUri,
+      );
       if (!rulesDirUri) {
         return "";
       }
 
       const fileEntries = await ide.listDir(rulesDirUri);
+      console.log(
+        "[InstructionConstructor] fileEntries in rulesDir:",
+        fileEntries,
+      );
       const mdFiles = fileEntries
-        .filter(([name, type]) => type === (1 as FileType) && name.endsWith(".md")) // FileType.File
+        .filter(
+          ([name, type]) => type === (1 as FileType) && name.endsWith(".md"),
+        ) // FileType.File
         .map(([name]) => name)
         .sort(); // consistent ordering
+      console.log("[InstructionConstructor] filtered mdFiles:", mdFiles);
 
       let combinedRules = "";
 
@@ -65,7 +85,7 @@ export class InstructionConstructor {
       // OS version
       const osPlatform = os.platform();
       const osRelease = os.release();
-      let osName = osPlatform;
+      let osName: string = osPlatform;
       if (osPlatform === "win32") {
         osName = "windows";
       } else if (osPlatform === "darwin") {
@@ -100,7 +120,9 @@ export class InstructionConstructor {
         .replace(/[^a-zA-Z0-9]/g, "-")
         .replace(/-+/g, "-")
         .replace(/^-|-$/g, "");
-      const terminalsFolder = path.join(home, ".continue", "projects", safeWorkspaceName, "terminals").replace(/\\/g, "/");
+      const terminalsFolder = path
+        .join(home, ".continue", "projects", safeWorkspaceName, "terminals")
+        .replace(/\\/g, "/");
 
       // Is git repo
       const firstWorkspaceUri = workspaces[0] || "";
@@ -115,8 +137,29 @@ export class InstructionConstructor {
 
       // Date & Time
       const date = new Date();
-      const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const weekdays = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+      ];
+      const months = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
       const todayDate = `${weekdays[date.getDay()]} ${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 
       // Timestamp
@@ -140,11 +183,14 @@ export class InstructionConstructor {
       const sessionId = "4b7e0f";
       const serverEndpoint = `http://127.0.0.1:7305/ingest/19ad6874-8474-460d-870b-18cea64a4d5b`;
       const logPath = `${workspacePath}/.continue/debug-${sessionId}.log`;
-      const agentTranscriptsFolder = path.join(terminalsFolder, "..", "agent-transcripts").replace(/\\/g, "/");
+      const agentTranscriptsFolder = path
+        .join(terminalsFolder, "..", "agent-transcripts")
+        .replace(/\\/g, "/");
 
       const modelTitle = model?.title || "Continue";
       const modelName = model?.model || "continue";
-      const modelProvider = model?.underlyingProviderName || model?.providerName || "Continue";
+      const modelProvider =
+        model?.underlyingProviderName || model?.providerName || "Continue";
 
       // Replace placeholders in all rule files
       combinedRules = combinedRules
@@ -191,6 +237,9 @@ ${timestampStr}
 
       combinedRules = combinedRules.replace(timestampRegex, dynamicTimestamp);
 
+      console.log(
+        `[InstructionConstructor] constructed rules length: ${combinedRules.length}`,
+      );
       return combinedRules;
     } catch (err) {
       console.error("Error in InstructionConstructor:", err);
@@ -198,4 +247,3 @@ ${timestampStr}
     }
   }
 }
-
