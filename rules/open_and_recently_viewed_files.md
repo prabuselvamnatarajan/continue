@@ -1,6 +1,6 @@
 <open_and_recently_viewed_files>
 Recently viewed files (recent at the top, oldest at the bottom):
-- /home/prabu/Desktop/Work Folder/RULES/Instruction.md (total lines: 15)
+- {{WORKSPACE_PATH}}/Instruction.md (total lines: 15)
 
 User currently doesn't have any open files in their IDE.
 

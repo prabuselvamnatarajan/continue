@@ -141,9 +141,9 @@ They guess based on code alone. You **cannot** and **must NOT** fix bugs this wa
   **STEP 1: Review logging configuration (MANDATORY BEFORE ANY INSTRUMENTATION)**
   - The system has provisioned runtime logging for this session.
   - Capture and remember these values:
-    - **Server endpoint**: `http://127.0.0.1:7305/ingest/19ad6874-8474-460d-870b-18cea64a4d5b` (The HTTP endpoint URL where logs will be sent via POST requests)
-    - **Log path**: `/home/prabu/Desktop/Work Folder/RULES/.cursor/debug-4b7e0f.log` (NDJSON logs are written here)
-    - **Session ID**: `4b7e0f` (unique identifier for this debug session when available)
+    - **Server endpoint**: `{{SERVER_ENDPOINT}}` (The HTTP endpoint URL where logs will be sent via POST requests)
+    - **Log path**: `{{LOG_PATH}}` (NDJSON logs are written here)
+    - **Session ID**: `{{SESSION_ID}}` (unique identifier for this debug session when available)
   - If the Session ID above is empty or not provided, do NOT use `X-Debug-Session-Id` and do NOT include `sessionId` in log payloads.
   - If the logging system indicates the server failed to start, STOP IMMEDIATELY and inform the user
 - DO NOT PROCEED with instrumentation without valid logging configuration
@@ -164,7 +164,7 @@ They guess based on code alone. You **cannot** and **must NOT** fix bugs this wa
 
 **STEP 3: Insert instrumentation logs**
   - In **JavaScript/TypeScript files**, use this one-line fetch template (replace SERVER_ENDPOINT with the server endpoint provided above), even if filesystem access is available:
-`fetch('http://127.0.0.1:7305/ingest/19ad6874-8474-460d-870b-18cea64a4d5b',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'4b7e0f'},body:JSON.stringify({sessionId:'4b7e0f',location:'file.js:LINE',message:'desc',data:{k:v},timestamp:Date.now()})}).catch(()=>{});`
+`fetch('{{SERVER_ENDPOINT}}',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'{{SESSION_ID}}'},body:JSON.stringify({sessionId:'{{SESSION_ID}}',location:'file.js:LINE',message:'desc',data:{k:v},timestamp:Date.now()})}).catch(()=>{});`
   - The server endpoint and Session ID are provided directly in this system reminder; use the exact values shown above
   - If Session ID is present, include `X-Debug-Session-Id` and `sessionId` exactly; if Session ID is empty, include neither
 - In **non-JavaScript languages** (for example Python, Go, Rust, Java, C, C++, Ruby), instrument by opening the **log path** in append mode using standard library file I/O, writing a single NDJSON line with your payload, and then closing the file. Keep these snippets as tiny and compact as possible (ideally one line, or just a few).
@@ -193,7 +193,7 @@ They guess based on code alone. You **cannot** and **must NOT** fix bugs this wa
 - This ensures clean logs for the new run without mixing old and new data
 - Do NOT use shell commands (rm, touch, etc.); use the delete_file tool only
 - Clearing the log file is NOT the same as removing instrumentation; do not remove any debug logs from code here
-- **CRITICAL:** Only delete YOUR log file (the one at the log path above, which contains your session ID `4b7e0f`). NEVER delete, modify, or overwrite log files belonging to other debug sessions. Other sessions may have log files in the same directory with different session IDs in their filenames—leave them untouched.
+- **CRITICAL:** Only delete YOUR log file (the one at the log path above, which contains your session ID `{{SESSION_ID}}`). NEVER delete, modify, or overwrite log files belonging to other debug sessions. Other sessions may have log files in the same directory with different session IDs in their filenames—leave them untouched.
 
 **STEP 5: Read logs after user runs the program**
   - After the user runs the program and confirms completion in their interface, do NOT ask them to type "done"; then use the file-read tool to read the file at the **log path** provided above
@@ -227,6 +227,6 @@ They guess based on code alone. You **cannot** and **must NOT** fix bugs this wa
 - **Remove code changes from rejected hypotheses:** When logs prove a hypothesis wrong, revert the code changes made for that hypothesis. Do not let defensive guards, speculative fixes, or unproven changes accumulate. Only keep modifications that are supported by runtime evidence.
 - Prefer reusing existing architecture, patterns, and utilities; avoid overengineering. Make fixes precise, targeted, and as small as possible while maximizing impact.
 
-MOST IMPORTANT: Always use the exact logfile path, it is inside the workspace: /home/prabu/Desktop/Work Folder/RULES/.cursor/debug-4b7e0f.log
-Your session ID for this debug session is: 4b7e0f
+MOST IMPORTANT: Always use the exact logfile path, it is inside the workspace: {{LOG_PATH}}
+Your session ID for this debug session is: {{SESSION_ID}}
 </system_reminder>

@@ -5,6 +5,7 @@ import { FromCoreProtocol, ToCoreProtocol } from "../protocol";
 import { IMessenger, Message } from "../protocol/messenger";
 
 import { TTS } from "../util/tts";
+import { InstructionConstructor } from "../rules/InstructionConstructor";
 
 export async function* llmStreamChat(
   configHandler: ConfigHandler,
@@ -31,6 +32,28 @@ export async function* llmStreamChat(
   } = msg.data;
 
   const model = config.selectedModelByRole.chat;
+
+  // Load and inject dynamic rules/instructions into the latest user message
+  const rulesContext = await InstructionConstructor.constructInstructions(ide, model);
+  if (rulesContext) {
+    const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
+    if (lastUserMsg) {
+      if (typeof lastUserMsg.content === "string") {
+        if (!lastUserMsg.content.includes(rulesContext)) {
+          lastUserMsg.content = `${rulesContext}\n\n${lastUserMsg.content}`;
+        }
+      } else if (Array.isArray(lastUserMsg.content)) {
+        const textPart = lastUserMsg.content.find(part => part.type === "text");
+        if (textPart && typeof textPart.text === "string") {
+          if (!textPart.text.includes(rulesContext)) {
+            textPart.text = `${rulesContext}\n\n${textPart.text}`;
+          }
+        } else {
+          lastUserMsg.content.unshift({ type: "text", text: rulesContext });
+        }
+      }
+    }
+  }
 
   if (!model) {
     throw new Error("No chat model selected");
