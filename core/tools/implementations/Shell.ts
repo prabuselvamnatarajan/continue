@@ -63,12 +63,12 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
 }
 
 export const shellImpl: ToolImpl = async (args, extras) => {
-  const command =
-    args?.command ||
-    args?.cmd ||
-    args?.script ||
-    args?.command_line ||
-    getStringArg(args, "command");
+  const command = getStringArg(args, [
+    "command",
+    "cmd",
+    "script",
+    "command_line",
+  ]);
   const workingDirectory = getOptionalStringArg(args, "working_directory");
   const blockUntilMsRaw = args?.block_until_ms;
   const blockUntilMs =

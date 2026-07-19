@@ -64,16 +64,31 @@ export function coerceArgsToSchema(
 
 export function getStringArg(
   args: any,
-  argName: string,
+  argName: string | string[],
   allowEmpty = false,
 ): string {
-  if (!args || !(argName in args)) {
+  const names = Array.isArray(argName) ? argName : [argName];
+  let foundKey: string | undefined;
+
+  for (const name of names) {
+    if (
+      args &&
+      name in args &&
+      args[name] !== undefined &&
+      args[name] !== null
+    ) {
+      foundKey = name;
+      break;
+    }
+  }
+
+  if (!foundKey) {
     throw new Error(
-      `\`${argName}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
+      `\`${names[0]}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
     );
   }
 
-  let value = args[argName];
+  let value = args[foundKey];
 
   // Handle case where JSON was parsed into an object by the tool call parser.
   // If the arguments to the tool call are valid JSON (e.g. the model attempts to create a .json file)
@@ -90,12 +105,14 @@ export function getStringArg(
 
   if (typeof value !== "string") {
     throw new Error(
-      `\`${argName}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
+      `\`${foundKey}\` argument is required${allowEmpty ? "" : " and must not be empty or whitespace-only"}. (type string)`,
     );
   }
 
   if (!allowEmpty && !value.trim()) {
-    throw new Error(`Argument ${argName} must not be empty or whitespace-only`);
+    throw new Error(
+      `Argument ${foundKey} must not be empty or whitespace-only`,
+    );
   }
 
   return value;
@@ -103,10 +120,15 @@ export function getStringArg(
 
 export function getOptionalStringArg(
   args: any,
-  argName: string,
+  argName: string | string[],
   allowEmpty = false,
 ) {
-  if (typeof args?.[argName] === "undefined") {
+  const names = Array.isArray(argName) ? argName : [argName];
+  const hasValue = names.some(
+    (name) =>
+      args && name in args && args[name] !== undefined && args[name] !== null,
+  );
+  if (!hasValue) {
     return undefined;
   }
   return getStringArg(args, argName, allowEmpty);
