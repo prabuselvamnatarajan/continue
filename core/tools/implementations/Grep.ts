@@ -8,7 +8,11 @@ const DEFAULT_GREP_SEARCH_RESULTS_LIMIT = 100;
 const DEFAULT_GREP_SEARCH_CHAR_LIMIT = 7500;
 
 export const grepImpl: ToolImpl = async (args, extras) => {
-  const pattern = getStringArg(args, "pattern");
+  const pattern =
+    args?.pattern ||
+    args?.query ||
+    args?.search_term ||
+    getStringArg(args, "pattern");
 
   const { query } = prepareQueryForRipgrep(pattern);
 

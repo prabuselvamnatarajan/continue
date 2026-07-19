@@ -5,8 +5,21 @@ import { getStringArg } from "../parseArgs";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 
 export const writeImpl: ToolImpl = async (args, extras) => {
-  const filepath = getStringArg(args, "path");
-  const contents = getStringArg(args, "contents");
+  const filepath =
+    args?.path ||
+    args?.filepath ||
+    args?.file_path ||
+    args?.file ||
+    args?.target_file ||
+    args?.filename ||
+    getStringArg(args, "path");
+
+  const contents =
+    args?.contents ??
+    args?.content ??
+    args?.code ??
+    args?.text ??
+    getStringArg(args, "contents");
 
   const resolvedPath = await resolveInputPath(extras.ide, filepath);
   if (!resolvedPath) {

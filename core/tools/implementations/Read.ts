@@ -6,7 +6,15 @@ import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
 
 export const readImpl: ToolImpl = async (args, extras) => {
-  const filepath = getStringArg(args, "path");
+  const filepath =
+    args?.path ||
+    args?.filepath ||
+    args?.file_path ||
+    args?.file ||
+    args?.target_file ||
+    args?.filename ||
+    args?.uri ||
+    getStringArg(args, "path");
   const limitRaw = args?.limit;
   const limit =
     typeof limitRaw === "number" && !isNaN(limitRaw)

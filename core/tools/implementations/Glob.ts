@@ -16,8 +16,17 @@ function normalizePath(p: string): string {
 }
 
 export const globImpl: ToolImpl = async (args, extras) => {
-  const globPatternArg = getStringArg(args, "glob_pattern");
-  const targetDirArg = getOptionalStringArg(args, "target_directory");
+  const globPatternArg =
+    args?.glob_pattern ||
+    args?.pattern ||
+    args?.glob ||
+    getStringArg(args, "glob_pattern");
+  const targetDirArg =
+    args?.target_directory ||
+    args?.directory ||
+    args?.dir ||
+    args?.target_dir ||
+    getOptionalStringArg(args, "target_directory");
 
   let globPattern = globPatternArg;
   if (globPattern && !globPattern.startsWith("**/")) {

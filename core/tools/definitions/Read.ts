@@ -40,8 +40,16 @@ export const ReadTool: Tool = {
   },
   defaultToolPolicy: "allowedWithoutPermission",
   preprocessArgs: async (args, { ide }) => {
-    const filepath = args.path as string;
-    const resolvedPath = await resolveInputPath(ide, filepath);
+    const filepath = (args.path ||
+      args.filepath ||
+      args.file_path ||
+      args.file ||
+      args.target_file ||
+      args.filename ||
+      args.uri) as string;
+    const resolvedPath = filepath
+      ? await resolveInputPath(ide, filepath)
+      : null;
     return {
       resolvedPath,
     };

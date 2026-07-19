@@ -3,7 +3,7 @@ import { ContextItem, McpUiState, Tool, ToolCall, ToolExtras } from "..";
 import { MCPManagerSingleton } from "../context/mcp/MCPManagerSingleton";
 import { ContinueError, ContinueErrorReason } from "../util/errors";
 import { canParseUrl } from "../util/url";
-import { BuiltInToolNames } from "./builtIn";
+import { BuiltInToolNames, normalizeBuiltInToolName } from "./builtIn";
 
 import { codebaseToolImpl } from "./implementations/codebaseTool";
 import { createRuleBlockImpl } from "./implementations/createRuleBlock";
@@ -201,7 +201,8 @@ export async function callBuiltInTool(
   args: any,
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
-  switch (functionName) {
+  const normalizedName = normalizeBuiltInToolName(functionName);
+  switch (normalizedName) {
     case BuiltInToolNames.Read:
       return await readImpl(args, extras);
     case BuiltInToolNames.Write:

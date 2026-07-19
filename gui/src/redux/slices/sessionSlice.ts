@@ -37,6 +37,7 @@ import { v4 as uuidv4 } from "uuid";
 import { type InlineErrorMessageType } from "../../components/mainInput/InlineErrorMessage";
 import { toolCallCtxItemToCtxItemWithId } from "../../pages/gui/ToolCallDiv/utils";
 import { addToolCallDeltaToState, isEditTool } from "../../util/toolCallState";
+import { normalizeBuiltInToolName } from "core/tools/builtIn";
 import { RootState } from "../store";
 import { streamResponseThunk } from "../thunks/streamResponse";
 import { findChatHistoryItemByToolCallId, findToolCallById } from "../util";
@@ -843,9 +844,15 @@ export const sessionSlice = createSlice({
 
       if (toolCallState) {
         toolCallState.status = "generated";
+        const normalizedName = normalizeBuiltInToolName(
+          toolCallState.toolCall.function.name,
+        );
+        toolCallState.toolCall.function.name = normalizedName;
 
         const tool = action.payload.tools.find(
-          (t) => t.function.name === toolCallState.toolCall.function.name,
+          (t) =>
+            t.function.name === normalizedName ||
+            normalizeBuiltInToolName(t.function.name) === normalizedName,
         );
         if (tool) {
           toolCallState.tool = tool;

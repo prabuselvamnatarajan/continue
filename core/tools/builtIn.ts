@@ -44,3 +44,99 @@ export const CLIENT_TOOLS_IMPLS = [
   BuiltInToolNames.AskQuestion,
   BuiltInToolNames.SwitchMode,
 ];
+
+export function normalizeBuiltInToolName(functionName: string): string {
+  if (!functionName) return functionName;
+  const cleanName = functionName.trim();
+  const lowerName = cleanName.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  const aliasMap: Record<string, BuiltInToolNames> = {
+    // Read
+    read: BuiltInToolNames.Read,
+    readfile: BuiltInToolNames.Read,
+    readfilecontent: BuiltInToolNames.Read,
+    viewfile: BuiltInToolNames.Read,
+    filereader: BuiltInToolNames.Read,
+    readfiletool: BuiltInToolNames.Read,
+    getfile: BuiltInToolNames.Read,
+    fetchfile: BuiltInToolNames.Read,
+    readfilerange: BuiltInToolNames.Read,
+    openfile: BuiltInToolNames.Read,
+
+    // Write
+    write: BuiltInToolNames.Write,
+    writefile: BuiltInToolNames.Write,
+    createfile: BuiltInToolNames.Write,
+    createnewfile: BuiltInToolNames.Write,
+    writetofile: BuiltInToolNames.Write,
+    writefiletool: BuiltInToolNames.Write,
+    writecontent: BuiltInToolNames.Write,
+
+    // Shell
+    shell: BuiltInToolNames.Shell,
+    runcommand: BuiltInToolNames.Shell,
+    terminal: BuiltInToolNames.Shell,
+    bash: BuiltInToolNames.Shell,
+    exec: BuiltInToolNames.Shell,
+    executecommand: BuiltInToolNames.Shell,
+    commandline: BuiltInToolNames.Shell,
+    cmd: BuiltInToolNames.Shell,
+    runterminalcommand: BuiltInToolNames.Shell,
+
+    // Grep
+    grep: BuiltInToolNames.Grep,
+    grepsearch: BuiltInToolNames.Grep,
+    searchfilecontent: BuiltInToolNames.Grep,
+    ripgrep: BuiltInToolNames.Grep,
+    searchfiles: BuiltInToolNames.Grep,
+
+    // Glob
+    glob: BuiltInToolNames.Glob,
+    globsearch: BuiltInToolNames.Glob,
+    findfiles: BuiltInToolNames.Glob,
+    listfiles: BuiltInToolNames.Glob,
+    filesearch: BuiltInToolNames.Glob,
+
+    // LS
+    ls: BuiltInToolNames.LSTool,
+    lstool: BuiltInToolNames.LSTool,
+    listdirectory: BuiltInToolNames.LSTool,
+    dir: BuiltInToolNames.LSTool,
+    listdir: BuiltInToolNames.LSTool,
+    viewsubdirectory: BuiltInToolNames.LSTool,
+
+    // Delete
+    delete: BuiltInToolNames.Delete,
+    deletefile: BuiltInToolNames.Delete,
+    removefile: BuiltInToolNames.Delete,
+    rm: BuiltInToolNames.Delete,
+
+    // Web Search
+    websearch: BuiltInToolNames.WebSearch,
+    searchweb: BuiltInToolNames.WebSearch,
+    googlesearch: BuiltInToolNames.WebSearch,
+
+    // Web Fetch
+    webfetch: BuiltInToolNames.WebFetch,
+    fetchurl: BuiltInToolNames.WebFetch,
+    readurl: BuiltInToolNames.WebFetch,
+    fetchwebpage: BuiltInToolNames.WebFetch,
+
+    // Read Lints
+    readlints: BuiltInToolNames.ReadLints,
+    getdiagnostics: BuiltInToolNames.ReadLints,
+    getlints: BuiltInToolNames.ReadLints,
+
+    // Ask Question
+    askquestion: BuiltInToolNames.AskQuestion,
+    question: BuiltInToolNames.AskQuestion,
+
+    // Codebase
+    codebasetool: BuiltInToolNames.CodebaseTool,
+    codebase: BuiltInToolNames.CodebaseTool,
+    codebasesearch: BuiltInToolNames.CodebaseTool,
+    semanticsearch: BuiltInToolNames.CodebaseTool,
+  };
+
+  return aliasMap[lowerName] || cleanName;
+}
