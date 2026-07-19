@@ -6,23 +6,35 @@ import { canParseUrl } from "../util/url";
 import { BuiltInToolNames } from "./builtIn";
 
 import { codebaseToolImpl } from "./implementations/codebaseTool";
-import { createNewFileImpl } from "./implementations/createNewFile";
 import { createRuleBlockImpl } from "./implementations/createRuleBlock";
-import { fetchUrlContentImpl } from "./implementations/fetchUrlContent";
-import { fileGlobSearchImpl } from "./implementations/globSearch";
-import { grepSearchImpl } from "./implementations/grepSearch";
 import { lsToolImpl } from "./implementations/lsTool";
 import { readCurrentlyOpenFileImpl } from "./implementations/readCurrentlyOpenFile";
-import { readFileImpl } from "./implementations/readFile";
-
-import { readFileRangeImpl } from "./implementations/readFileRange";
 import { readSkillImpl } from "./implementations/readSkill";
 import { requestRuleImpl } from "./implementations/requestRule";
-import { runTerminalCommandImpl } from "./implementations/runTerminalCommand";
-import { searchWebImpl } from "./implementations/searchWeb";
 import { viewDiffImpl } from "./implementations/viewDiff";
 import { viewRepoMapImpl } from "./implementations/viewRepoMap";
 import { viewSubdirectoryImpl } from "./implementations/viewSubdirectory";
+
+import { shellImpl } from "./implementations/Shell";
+import { grepImpl } from "./implementations/Grep";
+import { deleteImpl } from "./implementations/Delete";
+import { webSearchImpl } from "./implementations/WebSearch";
+import { webFetchImpl } from "./implementations/WebFetch";
+import { generateImageImpl } from "./implementations/GenerateImage";
+import { readLintsImpl } from "./implementations/ReadLints";
+import { editNotebookImpl } from "./implementations/EditNotebook";
+import { todoWriteImpl } from "./implementations/TodoWrite";
+import { writeImpl } from "./implementations/Write";
+import { readImpl } from "./implementations/Read";
+import { globImpl } from "./implementations/Glob";
+import { askQuestionImpl } from "./implementations/AskQuestion";
+import { taskImpl } from "./implementations/Task";
+import { awaitImpl } from "./implementations/Await";
+import { getMcpToolsImpl } from "./implementations/GetMcpTools";
+import { fetchMcpResourceImpl } from "./implementations/FetchMcpResource";
+import { switchModeImpl } from "./implementations/SwitchMode";
+import { callMcpToolImpl } from "./implementations/CallMcpTool";
+
 import { coerceArgsToSchema, safeParseToolCallArgs } from "./parseArgs";
 
 async function callHttpTool(
@@ -190,22 +202,45 @@ export async function callBuiltInTool(
   extras: ToolExtras,
 ): Promise<ContextItem[]> {
   switch (functionName) {
-    case BuiltInToolNames.ReadFile:
-      return await readFileImpl(args, extras);
-    case BuiltInToolNames.ReadFileRange:
-      return await readFileRangeImpl(args, extras);
-    case BuiltInToolNames.CreateNewFile:
-      return await createNewFileImpl(args, extras);
-    case BuiltInToolNames.GrepSearch:
-      return await grepSearchImpl(args, extras);
-    case BuiltInToolNames.FileGlobSearch:
-      return await fileGlobSearchImpl(args, extras);
-    case BuiltInToolNames.RunTerminalCommand:
-      return await runTerminalCommandImpl(args, extras);
-    case BuiltInToolNames.SearchWeb:
-      return await searchWebImpl(args, extras);
-    case BuiltInToolNames.FetchUrlContent:
-      return await fetchUrlContentImpl(args, extras);
+    case BuiltInToolNames.Read:
+      return await readImpl(args, extras);
+    case BuiltInToolNames.Write:
+      return await writeImpl(args, extras);
+    case BuiltInToolNames.Shell:
+      return await shellImpl(args, extras);
+    case BuiltInToolNames.Grep:
+      return await grepImpl(args, extras);
+    case BuiltInToolNames.Glob:
+      return await globImpl(args, extras);
+    case BuiltInToolNames.Delete:
+      return await deleteImpl(args, extras);
+    case BuiltInToolNames.WebSearch:
+      return await webSearchImpl(args, extras);
+    case BuiltInToolNames.WebFetch:
+      return await webFetchImpl(args, extras);
+    case BuiltInToolNames.GenerateImage:
+      return await generateImageImpl(args, extras);
+    case BuiltInToolNames.ReadLints:
+      return await readLintsImpl(args, extras);
+    case BuiltInToolNames.EditNotebook:
+      return await editNotebookImpl(args, extras);
+    case BuiltInToolNames.TodoWrite:
+      return await todoWriteImpl(args, extras);
+    case BuiltInToolNames.AskQuestion:
+      return await askQuestionImpl(args, extras);
+    case BuiltInToolNames.Task:
+      return await taskImpl(args, extras);
+    case BuiltInToolNames.Await:
+      return await awaitImpl(args, extras);
+    case BuiltInToolNames.GetMcpTools:
+      return await getMcpToolsImpl(args, extras);
+    case BuiltInToolNames.FetchMcpResource:
+      return await fetchMcpResourceImpl(args, extras);
+    case BuiltInToolNames.SwitchMode:
+      return await switchModeImpl(args, extras);
+    case BuiltInToolNames.CallMcpTool:
+      return await callMcpToolImpl(args, extras);
+
     case BuiltInToolNames.ViewDiff:
       return await viewDiffImpl(args, extras);
     case BuiltInToolNames.LSTool:

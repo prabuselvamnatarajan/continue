@@ -4,42 +4,44 @@ import { ResolvedPath, resolveInputPath } from "../../util/pathResolver";
 import { BUILT_IN_GROUP_NAME, BuiltInToolNames } from "../builtIn";
 import { evaluateFileAccessPolicy } from "../policies/fileAccess";
 
-export const readFileTool: Tool = {
+export const ReadTool: Tool = {
   type: "function",
-  displayTitle: "Read File",
-  wouldLikeTo: "read {{{ filepath }}}",
-  isCurrently: "reading {{{ filepath }}}",
-  hasAlready: "read {{{ filepath }}}",
+  displayTitle: "Read",
+  wouldLikeTo: "read file {{{ path }}}",
+  isCurrently: "reading file {{{ path }}}",
+  hasAlready: "read file {{{ path }}}",
   readonly: true,
   isInstant: true,
   group: BUILT_IN_GROUP_NAME,
   function: {
-    name: BuiltInToolNames.ReadFile,
+    name: BuiltInToolNames.Read,
     description:
-      "Use this tool if you need to view the contents of an existing file.",
+      "Reads a file from the local filesystem. This tool can also read image files when called with the appropriate path. Formats supported: jpeg/jpg, png, gif, webp.",
     parameters: {
       type: "object",
-      required: ["filepath"],
+      required: ["path"],
       properties: {
-        filepath: {
+        path: {
           type: "string",
+          description: "The absolute path of the file to read.",
+        },
+        limit: {
+          type: "integer",
           description:
-            "The path of the file to read. Can be a relative path (from workspace root), absolute path, tilde path (~/...), or file:// URI",
+            "The number of lines to read. Only provide if the file is too large to read at once.",
+        },
+        offset: {
+          type: "integer",
+          description:
+            "The line number to start reading from. Positive values are 1-indexed from the start of the file. Negative values count backwards from the end (e.g. -1 is the last line). Only provide if the file is too large to read at once.",
         },
       },
     },
   },
-  systemMessageDescription: {
-    prefix: `To read a file with a known filepath, use the ${BuiltInToolNames.ReadFile} tool. For example, to read a file located at 'path/to/file.txt', you would respond with this:`,
-    exampleArgs: [["filepath", "path/to/the_file.txt"]],
-  },
   defaultToolPolicy: "allowedWithoutPermission",
-  toolCallIcon: "DocumentIcon",
   preprocessArgs: async (args, { ide }) => {
-    const filepath = args.filepath as string;
+    const filepath = args.path as string;
     const resolvedPath = await resolveInputPath(ide, filepath);
-
-    // Store the resolved path info in args for policy evaluation
     return {
       resolvedPath,
     };
@@ -54,7 +56,6 @@ export const readFileTool: Tool = {
       | null
       | undefined;
     if (!resolvedPath) return basePolicy;
-
     return evaluateFileAccessPolicy(basePolicy, resolvedPath.isWithinWorkspace);
   },
 };

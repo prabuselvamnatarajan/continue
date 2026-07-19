@@ -5,7 +5,7 @@ import { IIdeMessenger } from "../../context/IdeMessenger";
 import { AppThunkDispatch, RootState } from "../../redux/store";
 import { editToolImpl } from "./editImpl";
 import { multiEditImpl } from "./multiEditImpl";
-import { singleFindAndReplaceImpl } from "./singleFindAndReplaceImpl";
+import { strReplaceImpl } from "./strReplaceImpl";
 
 export interface ClientToolExtras {
   getState: () => RootState;
@@ -39,12 +39,8 @@ export async function callClientTool(
       case BuiltInToolNames.EditExistingFile:
         output = await editToolImpl(parsedArgs, toolCall.id, extras);
         break;
-      case BuiltInToolNames.SingleFindAndReplace:
-        output = await singleFindAndReplaceImpl(
-          parsedArgs,
-          toolCall.id,
-          extras,
-        );
+      case BuiltInToolNames.StrReplace:
+        output = await strReplaceImpl(parsedArgs, toolCall.id, extras);
         break;
       case BuiltInToolNames.MultiEdit:
         output = await multiEditImpl(parsedArgs, toolCall.id, extras);

@@ -4,15 +4,27 @@ import * as toolDefinitions from "./definitions";
 
 // I'm writing these as functions because we've messed up 3 TIMES by pushing to const, causing duplicate tool definitions on subsequent config loads.
 export const getBaseToolDefinitions = () => [
-  toolDefinitions.readFileTool,
-  toolDefinitions.createNewFileTool,
-  toolDefinitions.runTerminalCommandTool,
-  toolDefinitions.globSearchTool,
+  toolDefinitions.ReadTool,
+  toolDefinitions.WriteTool,
+  toolDefinitions.ShellTool,
+  toolDefinitions.GlobTool,
   toolDefinitions.viewDiffTool,
   toolDefinitions.readCurrentlyOpenFileTool,
   toolDefinitions.lsTool,
   toolDefinitions.createRuleBlock,
-  toolDefinitions.fetchUrlContentTool,
+  toolDefinitions.WebFetchTool,
+  toolDefinitions.DeleteTool,
+  toolDefinitions.GenerateImageTool,
+  toolDefinitions.ReadLintsTool,
+  toolDefinitions.EditNotebookTool,
+  toolDefinitions.TodoWriteTool,
+  toolDefinitions.AskQuestionTool,
+  toolDefinitions.TaskTool,
+  toolDefinitions.AwaitTool,
+  toolDefinitions.GetMcpToolsTool,
+  toolDefinitions.FetchMcpResourceTool,
+  toolDefinitions.SwitchModeTool,
+  toolDefinitions.CallMcpToolTool,
 ];
 
 export const getConfigDependentToolDefinitions = async (
@@ -24,14 +36,13 @@ export const getConfigDependentToolDefinitions = async (
   tools.push(await toolDefinitions.requestRuleTool(params));
   tools.push(await toolDefinitions.readSkillTool(params));
 
-  tools.push(toolDefinitions.searchWebTool);
+  tools.push(toolDefinitions.WebSearchTool);
 
   if (enableExperimentalTools) {
     tools.push(
       toolDefinitions.viewRepoMapTool,
       toolDefinitions.viewSubdirectoryTool,
       toolDefinitions.codebaseTool,
-      toolDefinitions.readFileRangeTool,
     );
   }
 
@@ -39,12 +50,12 @@ export const getConfigDependentToolDefinitions = async (
     tools.push(toolDefinitions.multiEditTool);
   } else {
     tools.push(toolDefinitions.editFileTool);
-    tools.push(toolDefinitions.singleFindAndReplaceTool);
+    tools.push(toolDefinitions.StrReplaceTool);
   }
 
   // missing support for remote os calls: https://github.com/microsoft/vscode/issues/252269
   if (!isRemote) {
-    tools.push(toolDefinitions.grepSearchTool);
+    tools.push(toolDefinitions.GrepTool);
   }
 
   return tools;

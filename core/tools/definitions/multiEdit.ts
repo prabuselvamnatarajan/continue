@@ -44,7 +44,7 @@ IMPORTANT:
 - This tool is ideal when you need to make several changes to different parts of the same file
 
 CRITICAL REQUIREMENTS:
-1. ALWAYS use the ${BuiltInToolNames.ReadFile} tool just before making edits, to understand the file's up-to-date contents and context. The user can also edit the file while you are working with it.
+1. ALWAYS use the ${BuiltInToolNames.Read} tool just before making edits, to understand the file's up-to-date contents and context. The user can also edit the file while you are working with it.
 2. ${NO_PARALLEL_TOOL_CALLING_INSTRUCTION}
 3. When making edits:
 - Ensure all edits result in idiomatic, correct code

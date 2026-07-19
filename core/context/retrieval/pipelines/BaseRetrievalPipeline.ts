@@ -17,20 +17,20 @@ import { FullTextSearchCodebaseIndex } from "../../../indexing/FullTextSearchCod
 import { LanceDbIndex } from "../../../indexing/LanceDbIndex";
 import { BuiltInToolNames } from "../../../tools/builtIn";
 import { callBuiltInTool } from "../../../tools/callTool";
-import { globSearchTool } from "../../../tools/definitions/globSearch";
-import { grepSearchTool } from "../../../tools/definitions/grepSearch";
+import { GlobTool } from "../../../tools/definitions/Glob";
+import { GrepTool } from "../../../tools/definitions/Grep";
 import { lsTool } from "../../../tools/definitions/ls";
-import { readFileTool } from "../../../tools/definitions/readFile";
+import { ReadTool } from "../../../tools/definitions/Read";
 import { viewRepoMapTool } from "../../../tools/definitions/viewRepoMap";
 import { viewSubdirectoryTool } from "../../../tools/definitions/viewSubdirectory";
 
 const DEFAULT_CHUNK_SIZE = 384;
 
 const AVAILABLE_TOOLS: Tool[] = [
-  globSearchTool,
-  grepSearchTool,
+  GlobTool,
+  GrepTool,
   lsTool,
-  readFileTool,
+  ReadTool,
   viewRepoMapTool,
   viewSubdirectoryTool,
 ];
@@ -260,7 +260,7 @@ Determine which tools should be used to answer this query. You should feel free 
       ide: this.options.ide,
       llm: this.options.llm,
       fetch: fetch,
-      tool: grepSearchTool,
+      tool: GrepTool,
       config: this.options.config,
     };
 
@@ -270,7 +270,7 @@ Determine which tools should be used to answer this query. You should feel free 
       )!;
 
       const args = toolCall.args;
-      if (toolCall.name === BuiltInToolNames.GrepSearch) {
+      if (toolCall.name === BuiltInToolNames.Grep) {
         args.splitByFile = true;
       }
 
