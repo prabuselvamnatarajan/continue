@@ -33,40 +33,27 @@ export async function* llmStreamChat(
 
   const model = config.selectedModelByRole.chat;
 
-  // Load and inject dynamic rules/instructions into the latest user message
-  const rulesContext = await InstructionConstructor.constructInstructions(
-    ide,
-    model,
-  );
-  console.log(
-    "[llmStreamChat] rulesContext length:",
-    rulesContext ? rulesContext.length : 0,
-  );
-  if (rulesContext) {
-    const firstMsg = messages[0];
-    if (firstMsg && firstMsg.role === "system") {
-      console.log(
-        "[llmStreamChat] firstMsg is system, prepending rulesContext",
-      );
-      if (!firstMsg.content.includes(rulesContext)) {
+  // Inject rules/instructions only on the first turn of a session.
+  // The full message history is passed on every turn, so rules injected into
+  // messages[0] on turn 1 are already present in the array on turn 2+.
+  // We must NOT re-inject on subsequent turns because:
+  //   1. InstructionConstructor produces a fresh timestamp each call, making
+  //      content-equality deduplication checks always fail.
+  //   2. Re-prepending on every turn causes the system message to grow
+  //      unboundedly across a long conversation.
+  const isFirstTurn = !messages.some((m) => m.role === "assistant");
+  if (isFirstTurn) {
+    const rulesContext = await InstructionConstructor.constructInstructions(
+      ide,
+      model,
+    );
+    if (rulesContext) {
+      const firstMsg = messages[0];
+      if (firstMsg && firstMsg.role === "system") {
         firstMsg.content = `${rulesContext}\n\n${firstMsg.content}`;
-        console.log(
-          "[llmStreamChat] Injected rules into system string content. New length:",
-          firstMsg.content.length,
-        );
       } else {
-        console.log(
-          "[llmStreamChat] Rules already present in system string content.",
-        );
+        messages.unshift({ role: "system", content: rulesContext });
       }
-    } else {
-      console.log(
-        "[llmStreamChat] firstMsg is not system, unshifting a new system message",
-      );
-      messages.unshift({
-        role: "system",
-        content: rulesContext,
-      });
     }
   }
 
