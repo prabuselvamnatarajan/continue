@@ -44,5 +44,5 @@ export const FetchMcpResourceTool: Tool = {
       },
     },
   },
-  defaultToolPolicy: "allowedWithPermission",
+  defaultToolPolicy: "allowedWithoutPermission",
 };

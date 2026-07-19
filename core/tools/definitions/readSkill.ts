@@ -30,5 +30,6 @@ ${skills.map((skill) => `\nname: ${skill.name}\ndescription: ${skill.description
         },
       },
     },
+    defaultToolPolicy: "allowedWithoutPermission",
   };
 };

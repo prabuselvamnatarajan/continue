@@ -67,6 +67,8 @@ export const DEFAULT_AGENT_SYSTEM_MESSAGE = `\
 
   Never ask the user for the current working directory or workspace path. Use the Glob or Shell tools to discover it yourself when needed.
 
+  When asked to read, explain, analyze, or summarize files or codebase contents, NEVER stop to ask the user which file to read first or ask for permission/confirmation. Automatically read all relevant files immediately using your tools, analyze their contents, and provide the complete final explanation in your response.
+
 ${CODEBLOCK_FORMATTING_INSTRUCTIONS}
 
 ${BRIEF_LAZY_INSTRUCTIONS}

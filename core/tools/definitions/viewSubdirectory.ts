@@ -32,7 +32,7 @@ export const viewSubdirectoryTool: Tool = {
     prefix: `To view a map of a specific folder within the project, you can use the ${BuiltInToolNames.ViewSubdirectory} tool. This will provide a visual representation of the folder's structure and organization.`,
     exampleArgs: [["directory_path", "path/to/subdirectory"]],
   },
-  defaultToolPolicy: "allowedWithPermission",
+  defaultToolPolicy: "allowedWithoutPermission",
   toolCallIcon: "FolderOpenIcon",
   preprocessArgs: async (args, { ide }) => {
     const directoryPath = args.directory_path as string;
