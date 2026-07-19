@@ -357,6 +357,23 @@ export const streamNormalInput = createAsyncThunk<
             );
           }),
         );
+        // Stream the model's follow-up response for the completed auto-approved
+        // tool calls. Without this the model silently stops after the tool runs
+        // because setInactive() is reached before streamResponseAfterToolCall.
+        const state5 = getState();
+        if (!streamAborter.signal.aborted && state5.session.isStreaming) {
+          for (const { toolCallState } of builtInReadonlyAutoApproved) {
+            unwrapResult(
+              await dispatch(
+                streamResponseAfterToolCall({
+                  toolCallId: toolCallState.toolCallId,
+                  depth: depth + 1,
+                }),
+              ),
+            );
+          }
+          return; // streamResponseAfterToolCall handles setInactive itself
+        }
       }
 
       dispatch(setInactive());
