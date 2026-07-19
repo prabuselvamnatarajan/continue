@@ -58,10 +58,13 @@ Note: Prefer using absolute paths over relative paths as tool call args when pos
   const mockModel = {
     title: "Gemini 3.5 Flash",
     model: "gemini-3.5-flash",
-    underlyingProviderName: "Google"
+    underlyingProviderName: "Google",
   };
 
-  const result = await InstructionConstructor.constructInstructions(mockIde, mockModel);
+  const result = await InstructionConstructor.constructInstructions(
+    mockIde,
+    mockModel,
+  );
 
   // Check cursor name replacements
   expect(result).not.toContain("Cursor");
@@ -70,14 +73,18 @@ Note: Prefer using absolute paths over relative paths as tool call args when pos
   expect(result).toContain("continue");
 
   // Check file merging & model replacements
-  expect(result).toContain("This is Continue IDE rules file. Use Continue commands with Gemini 3.5 Flash (gemini-3.5-flash) from Google.");
+  expect(result).toContain(
+    "This is Continue IDE rules file. Use Continue commands with Gemini 3.5 Flash (gemini-3.5-flash) from Google.",
+  );
 
   // Check dynamic user info resolution
   expect(result).toContain("<user_info>");
   expect(result).toContain("OS Version:");
   expect(result).toContain("Shell:");
   expect(result).toContain("Workspace Path:");
-  expect(result).toContain("Is directory a git repo: Yes (potentially incomplete while git repository detection is still warming), currently found at");
+  expect(result).toContain(
+    "Is directory a git repo: Yes (potentially incomplete while git repository detection is still warming), currently found at",
+  );
   expect(result).toContain("Terminals folder:");
   expect(result).toContain("Today's date:");
 
@@ -93,5 +100,3 @@ Note: Prefer using absolute paths over relative paths as tool call args when pos
   expect(result).not.toContain("{{MODEL_NAME}}");
   expect(result).not.toContain("{{MODEL_PROVIDER}}");
 });
-
-

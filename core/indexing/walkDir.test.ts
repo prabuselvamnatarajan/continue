@@ -198,7 +198,21 @@ describe("walkDir functions", () => {
     it("should skip symlinks", async () => {
       const filePath = path.join(TEST_DIR_PATH, "real.ts");
       addToTestDir([["real.ts", "content"]]);
-      fs.symlinkSync(filePath, path.join(TEST_DIR_PATH, "symlink.ts"), "file");
+      try {
+        fs.symlinkSync(
+          filePath,
+          path.join(TEST_DIR_PATH, "symlink.ts"),
+          "file",
+        );
+      } catch (e: any) {
+        if (process.platform === "win32" && e.code === "EPERM") {
+          console.warn(
+            "Skipping symlink test due to EPERM on Windows (requires admin privileges or developer mode)",
+          );
+          return;
+        }
+        throw e;
+      }
 
       const files = await walkDirs(testIde);
 

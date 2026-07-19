@@ -2,12 +2,13 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { ToolImpl } from ".";
-import { getStringArg } from "../parseArgs";
+import { getOptionalStringArg, getStringArg } from "../parseArgs";
 
 export const taskImpl: ToolImpl = async (args, extras) => {
   const description = getStringArg(args, "description");
   const prompt = getStringArg(args, "prompt");
-  const subagentType = getStringArg(args, "subagent_type") || "generalPurpose";
+  const subagentType =
+    getOptionalStringArg(args, "subagent_type") || "generalPurpose";
 
   const subtaskId = `subtask_${Date.now()}`;
 

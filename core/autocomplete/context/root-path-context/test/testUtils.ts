@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { expect, vi } from "vitest";
 
 import Parser from "web-tree-sitter";
@@ -53,7 +54,10 @@ export async function testRootPathContext(
     "test",
     folderName,
   );
-  const workspaceDir = (await ide.getWorkspaceDirs())[0];
+  const workspaceDirUri = (await ide.getWorkspaceDirs())[0];
+  const workspaceDir = workspaceDirUri.startsWith("file://")
+    ? fileURLToPath(workspaceDirUri)
+    : workspaceDirUri;
   const testFolderPath = path.join(workspaceDir, folderName);
   fs.cpSync(folderPath, testFolderPath, {
     recursive: true,

@@ -446,6 +446,17 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
     };
   }
 
+  private safeFileURLToPath(uri: string): string {
+    try {
+      return fileURLToPath(uri);
+    } catch (e) {
+      if (uri.startsWith("file://")) {
+        return uri.replace(/^file:\/\/\/?/, "/");
+      }
+      return uri;
+    }
+  }
+
   /**
    * Resolves the current working directory of the current workspace.
    * @param cwd The cwd parameter provided by user.
@@ -457,7 +468,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
     }
 
     if (cwd.startsWith("file://")) {
-      return fileURLToPath(cwd);
+      return this.safeFileURLToPath(cwd);
     }
 
     // Return cwd if cwd is an absolute path.
@@ -475,7 +486,7 @@ Org-level secrets can only be used for MCP by Background Agents (https://docs.co
       const resolved = await resolveRelativePathInDir(target, IDE);
       if (resolved) {
         if (resolved.startsWith("file://")) {
-          return fileURLToPath(resolved);
+          return this.safeFileURLToPath(resolved);
         }
         // Remote URIs (e.g. vscode-remote://ssh-remote+host/path) cannot be
         // used as a local cwd for child_process.spawn(). When the extension

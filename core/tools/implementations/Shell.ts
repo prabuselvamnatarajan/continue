@@ -2,21 +2,52 @@ import childProcess from "node:child_process";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { ToolImpl } from ".";
-import { getStringArg, getNumberArg } from "../parseArgs";
+import { getStringArg, getOptionalStringArg } from "../parseArgs";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 
-function resolveWorkingDirectory(workspaceDirs: string[]): string {
+export function resolveWorkingDirectory(workspaceDirs: string[]): string {
+  // Handle vscode-remote://wsl+distro/path URIs (WSL2 remote workspaces)
+  const wslWorkspaceDir = workspaceDirs.find((dir) =>
+    dir.startsWith("vscode-remote://wsl"),
+  );
+  if (wslWorkspaceDir) {
+    try {
+      const url = new URL(wslWorkspaceDir);
+      return decodeURIComponent(url.pathname);
+    } catch {
+      // Fall through to other handlers
+    }
+  }
+
+  // Handle file:// URIs (local workspaces)
   const fileWorkspaceDir = workspaceDirs.find((dir) =>
     dir.startsWith("file:/"),
   );
   if (fileWorkspaceDir) {
     try {
       return fileURLToPath(fileWorkspaceDir);
-    } catch {}
+    } catch {
+      // Fallback for non-platform-specific file URLs (e.g. file:///home/user/project on Windows)
+      try {
+        const decoded = decodeURIComponent(
+          fileWorkspaceDir.replace(/^file:\/\/\/?/, "/"),
+        );
+        return decoded;
+      } catch {}
+    }
   }
-  return (
-    process.env.HOME || process.env.USERPROFILE || process.cwd() || os.tmpdir()
-  );
+
+  // Default to user's home directory with fallbacks
+  try {
+    return (
+      process.env.HOME ||
+      process.env.USERPROFILE ||
+      process.cwd() ||
+      os.tmpdir()
+    );
+  } catch {
+    return "/tmp";
+  }
 }
 
 function getShellCommand(command: string): { shell: string; args: string[] } {
@@ -33,8 +64,15 @@ function getShellCommand(command: string): { shell: string; args: string[] } {
 
 export const shellImpl: ToolImpl = async (args, extras) => {
   const command = getStringArg(args, "command");
-  const workingDirectory = getStringArg(args, "working_directory");
-  const blockUntilMs = getNumberArg(args, "block_until_ms") ?? 30000;
+  const workingDirectory = getOptionalStringArg(args, "working_directory");
+  const blockUntilMsRaw = args?.block_until_ms;
+  const blockUntilMs =
+    typeof blockUntilMsRaw === "number" && !isNaN(blockUntilMsRaw)
+      ? blockUntilMsRaw
+      : typeof blockUntilMsRaw === "string" &&
+          !isNaN(parseInt(blockUntilMsRaw, 10))
+        ? parseInt(blockUntilMsRaw, 10)
+        : 30000;
 
   const workspaceDirs = await extras.ide.getWorkspaceDirs();
   const cwd = workingDirectory || resolveWorkingDirectory(workspaceDirs);

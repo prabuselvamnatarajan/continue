@@ -1,14 +1,26 @@
 import { resolveInputPath } from "../../util/pathResolver";
 import { getUriPathBasename } from "../../util/uri";
 import { ToolImpl } from ".";
-import { getNumberArg, getStringArg } from "../parseArgs";
+import { getStringArg } from "../parseArgs";
 import { ContinueError, ContinueErrorReason } from "../../util/errors";
 import { throwIfFileIsSecurityConcern } from "../../indexing/ignore";
 
 export const readImpl: ToolImpl = async (args, extras) => {
   const filepath = getStringArg(args, "path");
-  const limit = getNumberArg(args, "limit");
-  const offset = getNumberArg(args, "offset");
+  const limitRaw = args?.limit;
+  const limit =
+    typeof limitRaw === "number" && !isNaN(limitRaw)
+      ? Math.floor(limitRaw)
+      : typeof limitRaw === "string" && !isNaN(parseInt(limitRaw, 10))
+        ? parseInt(limitRaw, 10)
+        : undefined;
+  const offsetRaw = args?.offset;
+  const offset =
+    typeof offsetRaw === "number" && !isNaN(offsetRaw)
+      ? Math.floor(offsetRaw)
+      : typeof offsetRaw === "string" && !isNaN(parseInt(offsetRaw, 10))
+        ? parseInt(offsetRaw, 10)
+        : undefined;
 
   const resolvedPath = await resolveInputPath(extras.ide, filepath);
   if (!resolvedPath) {

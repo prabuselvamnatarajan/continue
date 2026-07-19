@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
+import { resolveWorkingDirectory } from "./Shell";
 
 /**
  * Test suite for workspace directory resolution logic.
@@ -7,41 +8,6 @@ import { fileURLToPath } from "node:url";
  * This tests the URI parsing behavior used in runTerminalCommand.ts
  * to ensure correct handling of various workspace URI formats.
  */
-
-// Replicate the resolution logic for testing
-function resolveWorkingDirectory(workspaceDirs: string[]): string {
-  // Handle vscode-remote://wsl+distro/path URIs (WSL2 remote workspaces)
-  const wslWorkspaceDir = workspaceDirs.find((dir) =>
-    dir.startsWith("vscode-remote://wsl"),
-  );
-  if (wslWorkspaceDir) {
-    try {
-      const url = new URL(wslWorkspaceDir);
-      return decodeURIComponent(url.pathname);
-    } catch {
-      // Fall through to other handlers
-    }
-  }
-
-  // Handle file:// URIs (local workspaces)
-  const fileWorkspaceDir = workspaceDirs.find((dir) =>
-    dir.startsWith("file:/"),
-  );
-  if (fileWorkspaceDir) {
-    try {
-      return fileURLToPath(fileWorkspaceDir);
-    } catch {
-      // Fall through to default handling
-    }
-  }
-
-  // Default to user's home directory with fallbacks
-  try {
-    return process.env.HOME || process.env.USERPROFILE || process.cwd();
-  } catch {
-    return "/tmp";
-  }
-}
 
 describe("resolveWorkingDirectory", () => {
   describe("WSL remote URIs (vscode-remote://wsl+...)", () => {

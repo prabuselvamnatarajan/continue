@@ -1,10 +1,10 @@
 import { ToolImpl } from ".";
-import { getStringArg } from "../parseArgs";
+import { getOptionalStringArg, getStringArg } from "../parseArgs";
 
 export const switchModeImpl: ToolImpl = async (args, extras) => {
   const targetModeId = getStringArg(args, "target_mode_id");
   const explanation =
-    getStringArg(args, "explanation") || "Requested mode switch";
+    getOptionalStringArg(args, "explanation") || "Requested mode switch";
 
   return [
     {
