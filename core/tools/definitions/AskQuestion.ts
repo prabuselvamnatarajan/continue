@@ -67,5 +67,5 @@ export const AskQuestionTool: Tool = {
       },
     },
   },
-  defaultToolPolicy: "allowedWithoutPermission",
+  defaultToolPolicy: "allowedWithPermission",
 };

@@ -5,6 +5,7 @@ import { cancelToolCallThunk } from "../../../../redux/thunks/cancelToolCall";
 import { getAltKeyLabel, getMetaKeyLabel, isJetBrains } from "../../../../util";
 import { Button } from "../../../ui";
 import { useMainEditor } from "../../TipTapEditor";
+import { BuiltInToolNames } from "core/tools/builtIn";
 
 export const generateToolCallButtonTestId = (
   action: "accept" | "reject",
@@ -16,7 +17,9 @@ export const generateToolCallButtonTestId = (
 export function PendingToolCallToolbar() {
   const dispatch = useAppDispatch();
   const jetbrains = isJetBrains();
-  const pendingToolCalls = useAppSelector(selectPendingToolCalls);
+  const pendingToolCalls = useAppSelector(selectPendingToolCalls).filter(
+    (tc) => tc.toolCall.function.name !== BuiltInToolNames.AskQuestion,
+  );
   const editor = useMainEditor();
 
   if (pendingToolCalls.length === 0) {

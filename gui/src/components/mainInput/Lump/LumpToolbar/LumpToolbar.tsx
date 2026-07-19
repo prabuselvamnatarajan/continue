@@ -50,8 +50,10 @@ export function LumpToolbar() {
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const isInEdit = useAppSelector((state) => state.session.isInEdit);
   const jetbrains = isJetBrains();
-  const pendingToolCalls = useAppSelector(selectPendingToolCalls);
-  const firstPendingToolCall = useAppSelector(selectFirstPendingToolCall);
+  const pendingToolCalls = useAppSelector(selectPendingToolCalls).filter(
+    (tc) => tc.toolCall.function.name !== BuiltInToolNames.AskQuestion,
+  );
+  const firstPendingToolCall = pendingToolCalls[0];
   const editApplyState = useAppSelector(
     (state) => state.editModeState.applyState,
   );
