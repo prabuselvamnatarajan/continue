@@ -202,6 +202,9 @@ export const PROVIDER_TOOL_SUPPORT: Record<string, (model: string) => boolean> =
           "glm-5",
           "deepseek",
           "dolphin",
+          "gemma",
+          "gemma2",
+          "gemma4",
         ].some((part) => modelName.toLowerCase().includes(part))
       ) {
         return true;

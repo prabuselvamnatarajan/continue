@@ -41,31 +41,112 @@ export function handleToolCallBuffer(
       state.currentLineIndex = 1;
     // Tool name line - process once line 2 is reached
     case 1:
-      if (isNewLine) {
-        const name = (line.split(/tool_?name:/i)[1] ?? "").trim();
+      const hasEndTag = /<\/tool_call>|<\/tool_use>|<\/function>|```/i.test(
+        line,
+      );
+      if (
+        isNewLine ||
+        hasEndTag ||
+        line.includes("BEGIN_ARG") ||
+        line.includes("tool_name:")
+      ) {
+        let name = "";
+        const nameMatch =
+          line.match(/(?:tool_?name:|select:)\s*([a-zA-Z0-9_-]+)/i) ||
+          line.match(/<function=([a-zA-Z0-9_-]+)/i) ||
+          line.match(/^([a-zA-Z0-9_-]+)\s*\(/i);
+
+        if (nameMatch) {
+          name = nameMatch[1].trim();
+        } else {
+          name = (line.split(/tool_?name:|select:/i)[1] ?? "")
+            .trim()
+            .split(/[\s\(\:]/)[0];
+        }
+
         if (!name) {
           throw new Error("Invalid tool name");
         }
+
+        // Check if arguments are inline in function call syntax: e.g. Glob(glob_pattern="**/*.py")
+        const funcArgMatch = line.match(
+          /^[a-zA-Z0-9_-]+\s*\(([\s\S]*)\)\s*(?:<\/tool_call>|<\/tool_use>)?$/,
+        );
+        if (funcArgMatch) {
+          const rawArgs = funcArgMatch[1].trim();
+          let parsedArgsObj: Record<string, any> = {};
+          if (rawArgs.startsWith("{") && rawArgs.endsWith("}")) {
+            try {
+              parsedArgsObj = JSON.parse(rawArgs);
+            } catch (e) {}
+          } else if (rawArgs) {
+            const kvRegex =
+              /([a-zA-Z0-9_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;
+            let m;
+            while ((m = kvRegex.exec(rawArgs)) !== null) {
+              const k = m[1];
+              const v = m[2] ?? m[3] ?? m[4];
+              parsedArgsObj[k] = v;
+            }
+          }
+          state.done = true;
+          return createDelta(
+            name,
+            JSON.stringify(parsedArgsObj),
+            state.toolCallId,
+          );
+        }
+
         return createDelta(name, "", state.toolCallId);
       }
       return;
     default:
       if (state.isWithinArgStart) {
-        if (isNewLine) {
-          const argName = (line.split(/begin_?arg:/i)[1] ?? "").trim();
+        if (isNewLine || line.includes("END_ARG")) {
+          const argNameMatch = line.match(/begin_?arg:\s*([a-zA-Z0-9_-]+)/i);
+          const argName = argNameMatch
+            ? argNameMatch[1].trim()
+            : (line.split(/begin_?arg:/i)[1] ?? "").trim();
           if (!argName) {
             throw new Error("Invalid begin arg line");
           }
           state.currentArgName = argName;
           state.isWithinArgStart = false;
           const argPrefix = state.processedArgNames.size === 0 ? "{" : ",";
+
+          const inlineMatch = line.match(
+            /begin_?arg:\s*[a-zA-Z0-9_-]+\s+([\s\S]*?)\s*end_?arg/i,
+          );
+          if (inlineMatch) {
+            let val: any = inlineMatch[1].trim();
+            state.processedArgNames.add(argName);
+            state.currentArgName = undefined;
+            try {
+              if (val.startsWith("[") || val.startsWith("{")) {
+                val = JSON.parse(val);
+              } else if (!isNaN(Number(val)) && val !== "") {
+                val = JSON.parse(val);
+              } else if (val === "true" || val === "false") {
+                val = JSON.parse(val);
+              }
+            } catch (e) {}
+
+            const stringifiedVal = JSON.stringify(val);
+            return createDelta(
+              "",
+              `${argPrefix}"${argName}":${stringifiedVal}`,
+              state.toolCallId,
+            );
+          }
+
           return createDelta("", `${argPrefix}"${argName}":`, state.toolCallId);
         }
       } else if (state.currentArgName) {
-        if (isNewLine) {
+        if (isNewLine || line.includes("END_ARG")) {
           const isEndArgTag = line.match(/end_?arg/i);
           if (isEndArgTag) {
             let trimmedValue = state.currentArgChunks.join("").trim();
+            trimmedValue = trimmedValue.replace(/end_?arg$/i, "").trim();
             state.currentArgChunks.length = 0;
             state.processedArgNames.add(state.currentArgName);
             state.currentArgName = undefined;
@@ -79,7 +160,6 @@ export function handleToolCallBuffer(
                   /"((?:\\[\s\S]|[^"\\])*?)"/g,
                   (match) => {
                     const content = match.slice(1, -1);
-                    // Replace unescaped newlines
                     return (
                       '"' +
                       content
@@ -102,6 +182,46 @@ export function handleToolCallBuffer(
           }
         }
       } else {
+        const inlineMatch = line.match(
+          /begin_?arg:\s*([a-zA-Z0-9_-]+)\s+([\s\S]*?)\s*end_?arg/i,
+        );
+        if (inlineMatch) {
+          const argName = inlineMatch[1].trim();
+          let val: any = inlineMatch[2].trim();
+          const argPrefix = state.processedArgNames.size === 0 ? "{" : ",";
+          state.processedArgNames.add(argName);
+          try {
+            if (val.startsWith("[") || val.startsWith("{")) {
+              val = JSON.parse(val);
+            } else if (!isNaN(Number(val)) && val !== "") {
+              val = JSON.parse(val);
+            } else if (val === "true" || val === "false") {
+              val = JSON.parse(val);
+            }
+          } catch (e) {}
+
+          const stringifiedVal = JSON.stringify(val);
+
+          if (
+            line.includes("</tool_use>") ||
+            line.includes("</tool_call>") ||
+            line.includes("</function>")
+          ) {
+            state.done = true;
+            return createDelta(
+              "",
+              `${argPrefix}"${argName}":${stringifiedVal}}`,
+              state.toolCallId,
+            );
+          }
+
+          return createDelta(
+            "",
+            `${argPrefix}"${argName}":${stringifiedVal}`,
+            state.toolCallId,
+          );
+        }
+
         // Check for entry into arg
         const isBeginArgLine = line.match(/begin_?arg:/i);
         if (isBeginArgLine) {
@@ -109,11 +229,17 @@ export function handleToolCallBuffer(
         }
 
         // Check for exit
-        if (line === "```" || isNewLine) {
-          state.done = true;
-          // finish args JSON if applicable
-          if (state.processedArgNames.size > 0) {
-            return createDelta("", "}", state.toolCallId);
+        const isExitTag =
+          line === "```" ||
+          line.includes("</tool_use>") ||
+          line.includes("</tool_call>") ||
+          line.includes("</function>");
+        if (isExitTag || isNewLine) {
+          if (isExitTag || line.includes("```")) {
+            state.done = true;
+            if (state.processedArgNames.size > 0) {
+              return createDelta("", "}", state.toolCallId);
+            }
           }
         }
       }

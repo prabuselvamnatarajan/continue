@@ -420,4 +420,26 @@ describe("interceptSystemToolCalls", () => {
         ?.arguments,
     ).toBe("true");
   });
+
+  it("handles <tool_use> inline SELECT format", async () => {
+    const messages: ChatMessage[][] = [
+      [
+        {
+          role: "assistant",
+          content:
+            "<tool_use> SELECT: Glob BEGIN_ARG: glob_pattern **/*.py END_ARG BEGIN_ARG: target_directory test_dir END_ARG </tool_use>",
+        },
+      ],
+    ];
+
+    const generator = interceptSystemToolCalls(
+      createAsyncGenerator(messages),
+      abortController,
+      framework,
+    );
+
+    const result = await generator.next();
+    const assistantMsg = (result?.value as AssistantChatMessage[])[0];
+    expect(assistantMsg.toolCalls?.[0].function?.name).toBe("Glob");
+  });
 });

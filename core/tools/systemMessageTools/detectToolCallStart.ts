@@ -9,16 +9,20 @@ export function detectToolCallStart(
   let isInToolCall = false;
   let isInPartialStart = false;
   const lowerCaseBuffer = buffer.toLowerCase();
+  const trimmedLower = lowerCaseBuffer.trimStart();
   for (let i = 0; i < starts.length; i++) {
     const [start, replacement] = starts[i];
-    if (lowerCaseBuffer.startsWith(start)) {
+    if (lowerCaseBuffer.startsWith(start) || trimmedLower.startsWith(start)) {
       // for non-standard cases like no ```tool codeblock, etc, replace before adding to buffer, case insensitive
       if (i !== 0) {
         modifiedBuffer = buffer.replace(new RegExp(start, "i"), replacement);
       }
       isInToolCall = true;
       break;
-    } else if (start.startsWith(lowerCaseBuffer)) {
+    } else if (
+      start.startsWith(lowerCaseBuffer) ||
+      start.startsWith(trimmedLower)
+    ) {
       isInPartialStart = true;
     }
   }

@@ -9,6 +9,10 @@ export class SystemMessageToolCodeblocksFramework
   acceptedToolCallStarts: [string, string][] = [
     ["```tool\n", "```tool\n"],
     ["tool_name:", "```tool\nTOOL_NAME:"],
+    ["<tool_call>", "```tool\n"],
+    ["<tool_use>", "```tool\n"],
+    ["<function=", "```tool\nTOOL_NAME:"],
+    ["select:", "```tool\nTOOL_NAME:"],
   ];
 
   toolCallStateToSystemToolCall(state: ToolCallState): string {
