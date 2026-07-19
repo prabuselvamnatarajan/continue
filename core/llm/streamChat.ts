@@ -43,46 +43,30 @@ export async function* llmStreamChat(
     rulesContext ? rulesContext.length : 0,
   );
   if (rulesContext) {
-    const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
-    console.log("[llmStreamChat] lastUserMsg found:", !!lastUserMsg);
-    if (lastUserMsg) {
+    const firstMsg = messages[0];
+    if (firstMsg && firstMsg.role === "system") {
       console.log(
-        "[llmStreamChat] lastUserMsg.content type:",
-        typeof lastUserMsg.content,
+        "[llmStreamChat] firstMsg is system, prepending rulesContext",
       );
-      if (typeof lastUserMsg.content === "string") {
-        if (!lastUserMsg.content.includes(rulesContext)) {
-          lastUserMsg.content = `${rulesContext}\n\n${lastUserMsg.content}`;
-          console.log(
-            "[llmStreamChat] Injected rules into string content. New length:",
-            lastUserMsg.content.length,
-          );
-        } else {
-          console.log(
-            "[llmStreamChat] Rules already present in string content.",
-          );
-        }
-      } else if (Array.isArray(lastUserMsg.content)) {
-        const textPart = lastUserMsg.content.find(
-          (part) => part.type === "text",
+      if (!firstMsg.content.includes(rulesContext)) {
+        firstMsg.content = `${rulesContext}\n\n${firstMsg.content}`;
+        console.log(
+          "[llmStreamChat] Injected rules into system string content. New length:",
+          firstMsg.content.length,
         );
-        if (textPart && typeof textPart.text === "string") {
-          if (!textPart.text.includes(rulesContext)) {
-            textPart.text = `${rulesContext}\n\n${textPart.text}`;
-            console.log(
-              "[llmStreamChat] Injected rules into array textPart. New length:",
-              textPart.text.length,
-            );
-          } else {
-            console.log(
-              "[llmStreamChat] Rules already present in array textPart.",
-            );
-          }
-        } else {
-          lastUserMsg.content.unshift({ type: "text", text: rulesContext });
-          console.log("[llmStreamChat] Prepended text block to array content.");
-        }
+      } else {
+        console.log(
+          "[llmStreamChat] Rules already present in system string content.",
+        );
       }
+    } else {
+      console.log(
+        "[llmStreamChat] firstMsg is not system, unshifting a new system message",
+      );
+      messages.unshift({
+        role: "system",
+        content: rulesContext,
+      });
     }
   }
 
