@@ -62,7 +62,10 @@ export const globImpl: ToolImpl = async (args, extras) => {
       description: `Matching files for pattern: ${globPattern}${
         targetDirArg ? ` in directory: ${targetDirArg}` : ""
       }`,
-      content: files.join("\n"),
+      content:
+        files.length > 0
+          ? files.join("\n")
+          : `No files found matching pattern: ${globPattern}${targetDirArg ? ` in ${targetDirArg}` : ""}`,
     },
   ];
 };

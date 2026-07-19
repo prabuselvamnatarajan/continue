@@ -573,7 +573,12 @@ class VsCodeIde implements IDE {
         results.push(dirResults);
       }
 
-      const allResults = results.join("\n").split("\n");
+      // Filter empty strings that result from splitting empty ripgrep output:
+      // "".split("\n") → [""] (one empty-string entry, not an empty array)
+      const allResults = results
+        .join("\n")
+        .split("\n")
+        .filter((r) => r.trim() !== "");
       if (maxResults) {
         // In the case of multiple workspaces, maxResults will be applied to each workspace
         // And then the combined results will also be truncated
