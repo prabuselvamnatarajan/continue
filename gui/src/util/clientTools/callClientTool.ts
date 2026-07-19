@@ -6,6 +6,8 @@ import { AppThunkDispatch, RootState } from "../../redux/store";
 import { editToolImpl } from "./editImpl";
 import { multiEditImpl } from "./multiEditImpl";
 import { strReplaceImpl } from "./strReplaceImpl";
+import { askQuestionImpl } from "./askQuestionImpl";
+import { switchModeImpl } from "./switchModeImpl";
 
 export interface ClientToolExtras {
   getState: () => RootState;
@@ -44,6 +46,12 @@ export async function callClientTool(
         break;
       case BuiltInToolNames.MultiEdit:
         output = await multiEditImpl(parsedArgs, toolCall.id, extras);
+        break;
+      case BuiltInToolNames.AskQuestion:
+        output = await askQuestionImpl(parsedArgs, toolCall.id, extras);
+        break;
+      case BuiltInToolNames.SwitchMode:
+        output = await switchModeImpl(parsedArgs, toolCall.id, extras);
         break;
       default:
         throw new Error(`Invalid client tool name ${toolCall.function.name}`);

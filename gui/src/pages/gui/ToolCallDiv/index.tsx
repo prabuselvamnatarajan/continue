@@ -76,9 +76,10 @@ export function ToolCallDiv({
     // All the info from args is displayed here
     // But we'd need a nicer place to put the truncate button and the X icon when tool call fails
     if (
-      functionName === BuiltInToolNames.SingleFindAndReplace ||
+      functionName === BuiltInToolNames.StrReplace ||
       functionName === BuiltInToolNames.MultiEdit ||
-      functionName === BuiltInToolNames.RunTerminalCommand
+      functionName === BuiltInToolNames.Shell ||
+      functionName === BuiltInToolNames.AskQuestion
     ) {
       return (
         <div className="flex flex-col px-1">

@@ -71,7 +71,7 @@ export function addToolCallDeltaToState(
 
 const editToolNames: string[] = [
   BuiltInToolNames.EditExistingFile,
-  BuiltInToolNames.SingleFindAndReplace,
+  BuiltInToolNames.StrReplace,
   BuiltInToolNames.MultiEdit,
 ];
 export function isEditTool(toolName: string) {

@@ -897,6 +897,26 @@ export const sessionSlice = createSlice({
         toolCallState.processedArgs = action.payload.newArgs;
       }
     },
+    updateToolCallArgs: (
+      state,
+      action: PayloadAction<{
+        toolCallId: string;
+        args: Record<string, any>;
+      }>,
+    ) => {
+      const toolCallState = findToolCallById(
+        state.history,
+        action.payload.toolCallId,
+      );
+      if (toolCallState) {
+        toolCallState.parsedArgs = action.payload.args;
+        if (toolCallState.toolCall.function) {
+          toolCallState.toolCall.function.arguments = JSON.stringify(
+            action.payload.args,
+          );
+        }
+      }
+    },
     cancelToolCall: (
       state,
       action: PayloadAction<{
@@ -1077,6 +1097,7 @@ export const {
   setToolGenerated,
   updateToolCallOutput,
   setProcessedToolCallArgs,
+  updateToolCallArgs,
   setMode,
   setIsSessionMetadataLoading,
   setAllSessionMetadata,

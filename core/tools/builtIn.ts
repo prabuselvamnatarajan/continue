@@ -41,4 +41,6 @@ export const CLIENT_TOOLS_IMPLS = [
   BuiltInToolNames.EditExistingFile,
   BuiltInToolNames.StrReplace,
   BuiltInToolNames.MultiEdit,
+  BuiltInToolNames.AskQuestion,
+  BuiltInToolNames.SwitchMode,
 ];

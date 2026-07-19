@@ -40,10 +40,7 @@ const isCancelToolCallShortcut = (
 
 // Check if a tool call is a terminal command
 const isTerminalCommand = (toolCallState: any) => {
-  return (
-    toolCallState?.toolCall?.function?.name ===
-    BuiltInToolNames.RunTerminalCommand
-  );
+  return toolCallState?.toolCall?.function?.name === BuiltInToolNames.Shell;
 };
 
 export function LumpToolbar() {

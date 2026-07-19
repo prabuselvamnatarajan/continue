@@ -772,7 +772,7 @@ describe("constructMessages", () => {
       expect(toolMessage.content).not.toContain("This should be ignored");
     });
 
-    test("should use renderContextItemsWithStatus for RunTerminalCommand with output", () => {
+    test("should use renderContextItemsWithStatus for Shell with output", () => {
       const assistantWithTerminalCall: AssistantChatMessage = {
         role: "assistant",
         content: "I'll run a terminal command",
@@ -781,7 +781,7 @@ describe("constructMessages", () => {
             id: "terminal-call-1",
             type: "function",
             function: {
-              name: BuiltInToolNames.RunTerminalCommand,
+              name: BuiltInToolNames.Shell,
               arguments: '{"command": "ls -la"}',
             },
           },
@@ -810,7 +810,7 @@ describe("constructMessages", () => {
                 id: "terminal-call-1",
                 type: "function",
                 function: {
-                  name: BuiltInToolNames.RunTerminalCommand,
+                  name: BuiltInToolNames.Shell,
                   arguments: '{"command": "ls -la"}',
                 },
               },
@@ -843,7 +843,7 @@ describe("constructMessages", () => {
       );
     });
 
-    test("should use renderContextItems for non-RunTerminalCommand tools with output", () => {
+    test("should use renderContextItems for non-Shell tools with output", () => {
       const assistantWithSearchCall: AssistantChatMessage = {
         role: "assistant",
         content: "I'll search for that",
@@ -852,7 +852,7 @@ describe("constructMessages", () => {
             id: "search-call-1",
             type: "function",
             function: {
-              name: "search", // Not RunTerminalCommand
+              name: "search", // Not Shell
               arguments: '{"query": "test"}',
             },
           },
@@ -1011,7 +1011,7 @@ describe("constructMessages", () => {
             id: "terminal-call-1",
             type: "function",
             function: {
-              name: BuiltInToolNames.RunTerminalCommand,
+              name: BuiltInToolNames.Shell,
               arguments: '{"command": "ls"}',
             },
           },
@@ -1029,7 +1029,7 @@ describe("constructMessages", () => {
                 id: "terminal-call-1",
                 type: "function",
                 function: {
-                  name: BuiltInToolNames.RunTerminalCommand,
+                  name: BuiltInToolNames.Shell,
                   arguments: '{"command": "ls"}',
                 },
               },

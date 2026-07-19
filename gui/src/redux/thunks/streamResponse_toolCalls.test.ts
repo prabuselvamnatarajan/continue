@@ -24,21 +24,17 @@ vi.mock(
 
 import { ModelDescription } from "core";
 import { serializeTool } from "core/tools";
-import {
-  editFileTool,
-  grepSearchTool,
-  runTerminalCommandTool,
-} from "core/tools/definitions";
+import { editFileTool, GrepTool, ShellTool } from "core/tools/definitions";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { MockIdeMessenger } from "../../context/MockIdeMessenger";
 import { RootState } from "../store";
 import { getRootStateWithClaude } from "./streamResponse.test";
 
-const grepTool = serializeTool(grepSearchTool);
+const grepTool = serializeTool(GrepTool);
 const grepName = grepTool.function.name;
 const editTool = serializeTool(editFileTool);
 const editName = editTool.function.name;
-const terminalTool = serializeTool(runTerminalCommandTool);
+const terminalTool = serializeTool(ShellTool);
 const terminalName = terminalTool.function.name;
 
 const mockGetBaseSystemMessage = vi.mocked(getBaseSystemMessage);

@@ -10,21 +10,21 @@ const validPolicyValues: ToolPolicy[] = [
 ];
 function migrateToolPolicies(dispatch: AppDispatch) {
   const toFromMap: Record<string, string[]> = {
-    [BuiltInToolNames.ReadFile]: ["builtin_read_file"],
+    [BuiltInToolNames.Read]: ["builtin_read_file"],
     [BuiltInToolNames.EditExistingFile]: ["builtin_edit_existing_file"],
     [BuiltInToolNames.ReadCurrentlyOpenFile]: [
       "builtin_read_currently_open_file",
     ],
-    [BuiltInToolNames.CreateNewFile]: ["builtin_create_new_file"],
-    [BuiltInToolNames.RunTerminalCommand]: ["builtin_run_terminal_command"],
-    [BuiltInToolNames.GrepSearch]: ["builtin_grep_search"],
-    [BuiltInToolNames.FileGlobSearch]: ["builtin_file_glob_search"],
-    [BuiltInToolNames.SearchWeb]: ["builtin_search_web"],
+    [BuiltInToolNames.Write]: ["builtin_create_new_file"],
+    [BuiltInToolNames.Shell]: ["builtin_run_terminal_command"],
+    [BuiltInToolNames.Grep]: ["builtin_grep_search"],
+    [BuiltInToolNames.Glob]: ["builtin_file_glob_search"],
+    [BuiltInToolNames.WebSearch]: ["builtin_search_web"],
     [BuiltInToolNames.ViewDiff]: ["builtin_view_diff"],
     [BuiltInToolNames.LSTool]: ["builtin_ls"],
     [BuiltInToolNames.CreateRuleBlock]: ["builtin_create_rule_block"],
     [BuiltInToolNames.RequestRule]: ["builtin_request_rule"],
-    [BuiltInToolNames.FetchUrlContent]: ["builtin_fetch_url_content"],
+    [BuiltInToolNames.WebFetch]: ["builtin_fetch_url_content"],
     [BuiltInToolNames.CodebaseTool]: ["builtin_codebase"],
     [BuiltInToolNames.ViewRepoMap]: ["builtin_view_repo_map"],
     [BuiltInToolNames.ViewSubdirectory]: ["builtin_view_subdirectory"],

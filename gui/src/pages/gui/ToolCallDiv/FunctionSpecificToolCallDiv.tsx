@@ -5,6 +5,7 @@ import { CreateFile } from "./CreateFile";
 import { EditFile } from "./EditFile";
 import { FindAndReplaceDisplay } from "./FindAndReplace";
 import { RunTerminalCommand } from "./RunTerminalCommand";
+import { AskQuestionDisplay } from "./AskQuestionDisplay";
 
 function FunctionSpecificToolCallDiv({
   toolCallState,
@@ -18,10 +19,10 @@ function FunctionSpecificToolCallDiv({
   const toolCall = toolCallState.toolCall;
 
   switch (toolCall.function?.name) {
-    case BuiltInToolNames.CreateNewFile:
+    case BuiltInToolNames.Write:
       return (
         <CreateFile
-          relativeFilepath={args?.filepath ?? ""}
+          relativeFilepath={args?.path ?? args?.filepath ?? ""}
           fileContents={args?.contents ?? ""}
           historyIndex={historyIndex}
         />
@@ -35,7 +36,7 @@ function FunctionSpecificToolCallDiv({
           historyIndex={historyIndex}
         />
       );
-    case BuiltInToolNames.SingleFindAndReplace:
+    case BuiltInToolNames.StrReplace:
       const edits: EditOperation[] = [
         {
           old_string: processedArgs?.old_string ?? args?.old_string ?? "",
@@ -48,7 +49,13 @@ function FunctionSpecificToolCallDiv({
           editingFileContents={processedArgs?.editingFileContents}
           fileUri={processedArgs?.fileUri ?? ""}
           newFileContents={processedArgs?.newFileContents}
-          relativeFilePath={processedArgs?.filepath ?? args?.filepath ?? ""}
+          relativeFilePath={
+            processedArgs?.path ??
+            processedArgs?.filepath ??
+            args?.path ??
+            args?.filepath ??
+            ""
+          }
           edits={edits}
           toolCallId={toolCall.id}
           historyIndex={historyIndex}
@@ -66,12 +73,19 @@ function FunctionSpecificToolCallDiv({
           historyIndex={historyIndex}
         />
       );
-    case BuiltInToolNames.RunTerminalCommand:
+    case BuiltInToolNames.Shell:
       return (
         <RunTerminalCommand
           command={args?.command ?? ""}
           toolCallState={toolCallState}
           toolCallId={toolCall.id}
+        />
+      );
+    case BuiltInToolNames.AskQuestion:
+      return (
+        <AskQuestionDisplay
+          toolCallState={toolCallState}
+          historyIndex={historyIndex}
         />
       );
     default:

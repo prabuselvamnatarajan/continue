@@ -36,7 +36,7 @@ vi.mock(
 
 import { ModelDescription } from "core";
 import { serializeTool } from "core/tools";
-import { grepSearchTool } from "core/tools/definitions";
+import { GrepTool } from "core/tools/definitions";
 import { resolveEditorContent } from "../../components/mainInput/TipTapEditor/utils/resolveEditorContent";
 import { RootState } from "../store";
 
@@ -480,7 +480,7 @@ describe("streamResponseThunk", () => {
         contextItems: [],
       },
     ];
-    const grepTool = serializeTool(grepSearchTool);
+    const grepTool = serializeTool(GrepTool);
     const grepName = grepTool.function.name;
     stateWithToolSettings.config.config.tools = [grepTool];
 
