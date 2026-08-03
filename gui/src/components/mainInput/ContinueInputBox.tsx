@@ -2,15 +2,18 @@ import { Editor, JSONContent } from "@tiptap/react";
 import {
   ContextItemWithId,
   InputModifiers,
+  PromptLog,
   RuleMetadata,
   SlashCommandSource,
 } from "core";
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import { defaultBorderRadius, vscBackground } from "..";
 import { useAppSelector } from "../../redux/hooks";
 import { selectSlashCommandComboBoxInputs } from "../../redux/selectors";
 import { ContextItemsPeek } from "./belowMainInput/ContextItemsPeek";
 import { RulesPeek } from "./belowMainInput/RulesPeek";
+import { AnalyzePromptDrawer } from "./belowMainInput/AnalyzePromptDrawer";
+import { DocumentMagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { GradientBorder } from "./GradientBorder";
 import { ToolbarOptions } from "./InputToolbar";
 import { Lump } from "./Lump";
@@ -27,6 +30,7 @@ interface ContinueInputBoxProps {
   editorState?: JSONContent;
   contextItems?: ContextItemWithId[];
   appliedRules?: RuleMetadata[];
+  promptLog?: PromptLog;
   hidden?: boolean;
   inputId: string; // used to keep track of things per input in redux
 }
@@ -53,6 +57,7 @@ const EDIT_ALLOWED_SLASH_COMMAND_SOURCES: SlashCommandSource[] = [
 ];
 
 function ContinueInputBox(props: ContinueInputBoxProps) {
+  const [isAnalyzeOpen, setIsAnalyzeOpen] = useState(false);
   const isStreaming = useAppSelector((state) => state.session.isStreaming);
   const availableSlashCommands = useAppSelector(
     selectSlashCommandComboBoxInputs,
@@ -137,13 +142,39 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
         </GradientBorder>
       </div>
 
-      {(appliedRules.length > 0 || contextItems.length > 0) && (
-        <div className="mt-2 flex flex-col">
-          <RulesPeek appliedRules={props.appliedRules} />
-          <ContextItemsPeek
-            contextItems={props.contextItems}
-            isCurrentContextPeek={props.isLastUserInput}
-          />
+      {!props.isMainInput && (
+        <div className="mt-2 flex flex-col px-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <RulesPeek appliedRules={props.appliedRules} />
+              <ContextItemsPeek
+                contextItems={props.contextItems}
+                isCurrentContextPeek={props.isLastUserInput}
+              />
+            </div>
+
+            <button
+              onClick={() => setIsAnalyzeOpen((prev) => !prev)}
+              title={
+                isAnalyzeOpen
+                  ? "Hide prompt payload"
+                  : "Analyze prompt sent to AI"
+              }
+              data-testid="analyze-prompt-button"
+              className={`flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium transition-all duration-200 ${
+                isAnalyzeOpen
+                  ? "bg-accent/20 text-accent border-accent/40 border shadow-sm"
+                  : "text-vsc-foreground-muted hover:text-vsc-foreground hover:bg-white/10"
+              }`}
+            >
+              <DocumentMagnifyingGlassIcon
+                className={`h-4 w-4 ${isAnalyzeOpen ? "text-accent" : ""}`}
+              />
+              <span>Analyze</span>
+            </button>
+          </div>
+
+          {isAnalyzeOpen && <AnalyzePromptDrawer promptLog={props.promptLog} />}
         </div>
       )}
     </div>
