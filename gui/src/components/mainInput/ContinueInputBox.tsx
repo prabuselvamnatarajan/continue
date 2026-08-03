@@ -161,16 +161,13 @@ function ContinueInputBox(props: ContinueInputBoxProps) {
                   : "Analyze prompt sent to AI"
               }
               data-testid="analyze-prompt-button"
-              className={`flex items-center gap-1.5 rounded px-2 py-1 text-xs font-medium transition-all duration-200 ${
+              className={`flex items-center justify-center rounded p-1.5 transition-all duration-200 ${
                 isAnalyzeOpen
-                  ? "bg-accent/20 text-accent border-accent/40 border shadow-sm"
+                  ? "bg-accent/25 text-accent border-accent/40 border shadow-sm"
                   : "text-vsc-foreground-muted hover:text-vsc-foreground hover:bg-white/10"
               }`}
             >
-              <DocumentMagnifyingGlassIcon
-                className={`h-4 w-4 ${isAnalyzeOpen ? "text-accent" : ""}`}
-              />
-              <span>Analyze</span>
+              <DocumentMagnifyingGlassIcon className="h-4 w-4" />
             </button>
           </div>
 

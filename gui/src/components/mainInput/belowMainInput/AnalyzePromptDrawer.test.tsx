@@ -23,7 +23,6 @@ describe("AnalyzePromptDrawer", () => {
       modelProvider: "gemini",
       completion: "Response text",
       prompt: "System rules and user message text",
-      completionOptions: {},
     };
 
     render(<AnalyzePromptDrawer promptLog={mockPromptLog} />);
@@ -49,7 +48,6 @@ describe("AnalyzePromptDrawer", () => {
       modelProvider: "anthropic",
       completion: "Response",
       prompt: "Sample full prompt payload text",
-      completionOptions: {},
     };
 
     render(<AnalyzePromptDrawer promptLog={mockPromptLog} />);
