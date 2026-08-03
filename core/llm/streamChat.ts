@@ -7,6 +7,18 @@ import { IMessenger, Message } from "../protocol/messenger";
 import { TTS } from "../util/tts";
 import { InstructionConstructor } from "../rules/InstructionConstructor";
 
+const rulesContextCache = new Map<string, string>();
+
+function cacheRulesContext(sessionId: string, rulesContext: string) {
+  if (rulesContextCache.size >= 100) {
+    const firstKey = rulesContextCache.keys().next().value;
+    if (firstKey !== undefined) {
+      rulesContextCache.delete(firstKey);
+    }
+  }
+  rulesContextCache.set(sessionId, rulesContext);
+}
+
 export async function* llmStreamChat(
   configHandler: ConfigHandler,
   abortController: AbortController,
@@ -29,31 +41,35 @@ export async function* llmStreamChat(
     completionOptions,
     messages,
     messageOptions,
+    sessionId,
   } = msg.data;
 
   const model = config.selectedModelByRole.chat;
 
-  // Inject rules/instructions only on the first turn of a session.
-  // The full message history is passed on every turn, so rules injected into
-  // messages[0] on turn 1 are already present in the array on turn 2+.
-  // We must NOT re-inject on subsequent turns because:
-  //   1. InstructionConstructor produces a fresh timestamp each call, making
-  //      content-equality deduplication checks always fail.
-  //   2. Re-prepending on every turn causes the system message to grow
-  //      unboundedly across a long conversation.
-  const isFirstTurn = !messages.some((m) => m.role === "assistant");
-  if (isFirstTurn) {
-    const rulesContext = await InstructionConstructor.constructInstructions(
+  // Retrieve cached rules/instructions for this session, or construct them on first turn
+  let rulesContext: string | undefined;
+  if (sessionId) {
+    rulesContext = rulesContextCache.get(sessionId);
+  }
+
+  if (!rulesContext) {
+    rulesContext = await InstructionConstructor.constructInstructions(
       ide,
       model,
     );
-    if (rulesContext) {
-      const firstMsg = messages[0];
-      if (firstMsg && firstMsg.role === "system") {
+    if (rulesContext && sessionId) {
+      cacheRulesContext(sessionId, rulesContext);
+    }
+  }
+
+  if (rulesContext) {
+    const firstMsg = messages[0];
+    if (firstMsg && firstMsg.role === "system") {
+      if (!firstMsg.content.includes(rulesContext)) {
         firstMsg.content = `${rulesContext}\n\n${firstMsg.content}`;
-      } else {
-        messages.unshift({ role: "system", content: rulesContext });
       }
+    } else {
+      messages.unshift({ role: "system", content: rulesContext });
     }
   }
 
