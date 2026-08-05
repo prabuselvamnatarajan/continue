@@ -279,9 +279,6 @@ export function Chat() {
         latestSummaryIndex !== -1 && index < latestSummaryIndex;
 
       if (message.role === "user") {
-        const nextItem = history[index + 1];
-        const promptLog = item.promptLogs?.[0] ?? nextItem?.promptLogs?.[0];
-
         return (
           <ContinueInputBox
             onEnter={(editorState, modifiers) =>
@@ -292,7 +289,6 @@ export function Chat() {
             editorState={editorState ?? item.message.content}
             contextItems={contextItems}
             appliedRules={appliedRules}
-            promptLog={promptLog}
             inputId={message.id}
           />
         );
